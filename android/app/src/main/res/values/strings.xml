@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name"> Amma Pickles</string>
+    <string name="title_activity_main"> Amma Pickles</string>
+    <string name="package_name">com.ammapickles.app</string>
+    <string name="custom_url_scheme">com.ammapickles.app</string>
+</resources>
