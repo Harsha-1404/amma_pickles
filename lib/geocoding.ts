@@ -1,8 +1,8 @@
 import { StructuredAddress } from "./auth-store";
 
 /**
- * Mocks a realistic reverse geocoding API for Andhra Pradesh.
- * In a production app, you would replace this with Google Maps Geocoding API.
+ * Uses Nominatim reverse geocoding API to resolve coordinates to addresses.
+ * Note: Nominatim is free but has strict rate limits.
  */
 export const reverseGeocode = async (lat: number, lng: number): Promise<StructuredAddress> => {
   try {

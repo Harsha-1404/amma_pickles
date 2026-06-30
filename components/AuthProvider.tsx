@@ -98,9 +98,7 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
                 throw insertError;
               }
             } else {
-              // Even if they were previously marked as delivery in old testing, force them to customer 
-              // because Google Auth is exclusively for customers now.
-              activeRole = "customer";
+              activeRole = dbUser.role as Role || 'customer';
             }
 
             // Sync with local Zustand store
@@ -114,6 +112,14 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
             });
           } catch (error: any) {
             console.error("[Supabase Auth Sync Error]", error?.message || JSON.stringify(error, Object.getOwnPropertyNames(error)));
+          }
+        } else if (event === 'SIGNED_OUT' || !session) {
+          // If supabase has no session, but Zustand does, force a logout to keep them in sync.
+          // EXCEPT for drivers, because drivers authenticate via driver_code (no Supabase Auth session).
+          const state = useAuthStore.getState();
+          if (state.user_id && state.role !== 'delivery') {
+            console.log("Supabase session missing/expired, clearing local store.");
+            logout();
           }
         }
       }

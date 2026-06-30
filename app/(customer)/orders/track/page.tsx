@@ -83,7 +83,7 @@ function OrderTrackingContent() {
       animate={{ opacity: 1 }}
       className="min-h-screen bg-[#F2F1E8] flex flex-col font-sans relative overflow-x-hidden"
     >
-      {/* Top Map Background Placeholder */}
+      {/* Abstract Route Graphic */}
       <div className="absolute top-0 left-0 right-0 h-[60vh] bg-[#e5e3d4] overflow-hidden z-0">
         <svg className="w-full h-full opacity-30 text-zinc-400" viewBox="0 0 400 400" fill="none">
            <path d="M50 100 Q 150 50 200 150 T 350 100" stroke="currentColor" strokeWidth="2" strokeDasharray="5,5" />
@@ -91,12 +91,12 @@ function OrderTrackingContent() {
            <path d="M150 300 Q 250 250 300 350" stroke="currentColor" strokeWidth="2" strokeDasharray="5,5" />
            <circle cx="200" cy="150" r="4" fill="currentColor" />
            <circle cx="350" cy="100" r="4" fill="currentColor" />
-           {/* Fake map routes / roads */}
+           {/* Abstract lines */}
            <path d="M-50 150 L 450 300" stroke="white" strokeWidth="8" opacity="0.5" />
            <path d="M 150 -50 L 200 450" stroke="white" strokeWidth="6" opacity="0.5" />
         </svg>
         
-        {/* Fake Location Markers */}
+        {/* Status Indicators */}
         <div className="absolute top-[35%] left-[45%] w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-lg">
           <span className="text-xl">🏍️</span>
         </div>

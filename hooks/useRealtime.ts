@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase';
 import { Order, Product, Notification, fetchProducts, fetchCustomerOrders, fetchAllOrders, fetchUserNotifications, fetchPromotions } from '@/lib/db';
 import { Promotion } from '@/lib/promotions';
 import { useAuthStore } from '@/lib/auth-store';
+import { toast } from 'sonner';
 
 import { fetchAllCustomers, fetchAllDrivers } from '@/lib/db';
 
@@ -22,7 +23,10 @@ export function useLivePromotions() {
         }
       } catch (e) {
         console.error("Failed to load promotions", e);
-        if (mounted) setLoading(false);
+        if (mounted) {
+          setLoading(false);
+          toast.error("Failed to sync promotions. Please check your connection.");
+        }
       }
     };
 
@@ -60,7 +64,10 @@ export function useLiveProducts() {
         }
       } catch (e) {
         console.error("Failed to load products", e);
-        if (mounted) setLoading(false);
+        if (mounted) {
+          setLoading(false);
+          toast.error("Failed to load products. Please check your connection.");
+        }
       }
     };
 
@@ -106,8 +113,10 @@ export function useLiveOrders() {
           setLoading(false);
         }
       } catch (e) {
-        console.error("Failed to load orders", e);
-        if (mounted) setLoading(false);
+        if (mounted) {
+          setLoading(false);
+          toast.error("Failed to load orders. Please check your connection.");
+        }
       }
     };
 
@@ -147,7 +156,10 @@ export function useLiveNotifications() {
         }
       } catch (e) {
         console.error("Failed to load notifications", e);
-        if (mounted) setLoading(false);
+        if (mounted) {
+          setLoading(false);
+          toast.error("Failed to load notifications. Please check your connection.");
+        }
       }
     };
 
