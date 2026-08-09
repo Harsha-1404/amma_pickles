@@ -1,5 +1,4 @@
 "use client";
-
 import { useState } from "react";
 import { Search, Eye, MapPin, Mail, Phone, Calendar } from "lucide-react";
 import { useLiveCustomers, useLiveOrders } from "@/hooks/useRealtime";
@@ -75,7 +74,7 @@ export default function AdminCustomers() {
                       {/* Name & Joined */}
                       <td className="p-4 pl-6 whitespace-nowrap">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full bg-[#CCFF00] text-black font-black flex items-center justify-center shrink-0">
+                          <div className="w-10 h-10 rounded-full bg-brand text-black font-black flex items-center justify-center shrink-0">
                             {customer.name?.charAt(0)?.toUpperCase() || "C"}
                           </div>
                           <div>
@@ -120,10 +119,10 @@ export default function AdminCustomers() {
                       {/* Actions */}
                       <td className="p-4 pr-6 text-right whitespace-nowrap">
                         <div className="flex justify-end gap-2">
-                          <button title="View Profile" className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center hover:bg-blue-100 transition-colors">
+                          <button title="View Profile" className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center hover:bg-blue-100 transition-colors transition-all active:scale-95">
                             <Eye size={16} />
                           </button>
-                          <button title="View Orders" className="px-3 py-1 rounded-lg bg-zinc-900 text-white text-xs font-bold hover:bg-zinc-800 transition-colors">
+                          <button title="View Orders" className="px-3 py-1 rounded-lg bg-zinc-900 text-white text-xs font-bold hover:bg-zinc-800 transition-colors transition-all active:scale-95">
                             Orders
                           </button>
                         </div>

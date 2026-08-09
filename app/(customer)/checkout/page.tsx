@@ -1,5 +1,4 @@
 "use client";
-
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { ChevronLeft, Loader2, MapPin, CreditCard, Banknote, Sparkles } from "lucide-react";
@@ -8,6 +7,7 @@ import { useCartStore } from "@/lib/store";
 import { createOrder, Order, OrderItem } from "@/lib/db";
 import { useLivePromotions } from "@/hooks/useRealtime";
 import { useAuthStore, StructuredAddress } from "@/lib/auth-store";
+import { useTenantStore } from "@/lib/tenant-store";
 import { paymentService } from "@/lib/payment-service";
 import { formatAddress } from "@/lib/geocoding";
 import { evaluatePromotions, EvaluatedPromotion } from "@/lib/promotions";
@@ -17,6 +17,7 @@ export default function CheckoutView() {
   const router = useRouter();
   const clearCart = useCartStore((state) => state.clearCart);
   const items = useCartStore((state) => state.items);
+  const tenantProfile = useTenantStore((state) => state.profile);
   
   const { name, phone, address: authAddress, email, latitude, longitude, user_id } = useAuthStore();
   
@@ -52,7 +53,7 @@ export default function CheckoutView() {
   useEffect(() => {
     if (items.length === 0 && !orderCompletedRef.current) {
       toast.error("Your cart is empty. Redirecting to catalog...");
-      router.replace("/pickles");
+      router.replace("/products");
     }
   }, [items.length, router]);
 
@@ -183,7 +184,7 @@ export default function CheckoutView() {
       })), appliedPromo?.code); // passing code, not the raw discount
       
       // Complete Order Flow — mark as done BEFORE clearing cart
-      // so the checkout guard doesn't redirect to /pickles
+      // so the checkout guard doesn't redirect to /products
       orderCompletedRef.current = true;
       clearCart();
       
@@ -200,7 +201,11 @@ export default function CheckoutView() {
   };
 
   const bestPromo = evaluatedList.find(p => p.is_eligible);
-  const deliveryFee = appliedPromo?.discount_type === 'free_delivery' ? 0 : 40;
+  
+  const baseDeliveryFee = tenantProfile?.delivery_fee ?? 40;
+  const freeDeliveryThreshold = tenantProfile?.free_delivery_threshold ?? 500;
+  const deliveryFee = (appliedPromo?.discount_type === 'free_delivery' || totalPrice >= freeDeliveryThreshold) ? 0 : baseDeliveryFee;
+  
   const currentDiscount = appliedPromo?.discount_type === 'free_delivery' ? 0 : (appliedPromo?.calculated_discount || 0);
 
   return (
@@ -270,17 +275,17 @@ export default function CheckoutView() {
 
         {/* Promotion Engine UI */}
         <section className="bg-white rounded-3xl p-6 shadow-sm border border-zinc-200 relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-24 h-24 bg-[#CCFF00]/20 rounded-bl-full pointer-events-none" />
+          <div className="absolute top-0 right-0 w-24 h-24 bg-brand/20 rounded-bl-full pointer-events-none" />
           
           <div className="flex items-center gap-3 mb-4">
-             <div className="w-8 h-8 rounded-full bg-[#CCFF00]/50 flex items-center justify-center text-zinc-900">
+             <div className="w-8 h-8 rounded-full bg-brand/50 flex items-center justify-center text-zinc-900">
                <Sparkles size={16} />
              </div>
              <h2 className="font-bold text-zinc-900">Offers & Benefits</h2>
           </div>
 
           {appliedPromo ? (
-            <div className="flex items-center justify-between bg-[#CCFF00]/10 border border-[#CCFF00] rounded-xl px-4 py-4 relative z-10">
+            <div className="flex items-center justify-between bg-brand/10 border border-brand rounded-xl px-4 py-4 relative z-10">
               <div>
                 <p className="font-black text-zinc-900 tracking-wider uppercase">{appliedPromo.code}</p>
                 <p className="text-xs font-medium text-zinc-600 mt-1">
@@ -289,7 +294,7 @@ export default function CheckoutView() {
                    `₹${appliedPromo.calculated_discount} discount applied`}
                 </p>
               </div>
-              <button onClick={handleRemovePromo} className="text-zinc-500 font-bold text-xs bg-white px-3 py-2 rounded-lg border border-zinc-200 hover:bg-zinc-50">
+              <button onClick={handleRemovePromo} className="text-zinc-500 font-bold text-xs bg-white px-3 py-2 rounded-lg border border-zinc-200 hover:bg-zinc-50 transition-all active:scale-95">
                 Remove
               </button>
             </div>
@@ -308,7 +313,7 @@ export default function CheckoutView() {
                 <button 
                   onClick={handleValidateManualCode}
                   disabled={!couponCode || isValidating}
-                  className="bg-zinc-900 text-[#CCFF00] font-bold px-6 rounded-xl hover:bg-zinc-800 disabled:opacity-70 flex-shrink-0"
+                  className="bg-zinc-900 text-brand font-bold px-6 rounded-xl hover:bg-zinc-800 disabled:opacity-70 flex-shrink-0 transition-all active:scale-95"
                 >
                   {isValidating ? <Loader2 className="animate-spin mx-auto" size={20} /> : "Apply"}
                 </button>
@@ -349,27 +354,27 @@ export default function CheckoutView() {
           <div className="space-y-3">
             <button 
               onClick={() => setPaymentMethod("Online")}
-              className={`w-full flex items-center justify-between p-4 rounded-2xl border-2 transition-colors active:scale-95 ${paymentMethod === 'Online' ? 'border-[#CCFF00] bg-zinc-900 text-white' : 'border-zinc-100 hover:border-zinc-200'}`}
+              className={`w-full flex items-center justify-between p-4 rounded-2xl border-2 transition-colors active:scale-95 ${paymentMethod === 'Online' ? 'border-brand bg-zinc-900 text-white' : 'border-zinc-100 hover:border-zinc-200'}`}
             >
               <div className="flex items-center gap-3">
-                <CreditCard size={20} className={paymentMethod === 'Online' ? 'text-[#CCFF00]' : 'text-zinc-500'} />
+                <CreditCard size={20} className={paymentMethod === 'Online' ? 'text-brand' : 'text-zinc-500'} />
                 <span className="font-bold">Pay Online (Cards/UPI)</span>
               </div>
-              <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${paymentMethod === 'Online' ? 'border-[#CCFF00]' : 'border-zinc-300'}`}>
-                {paymentMethod === 'Online' && <div className="w-2.5 h-2.5 rounded-full bg-[#CCFF00]"></div>}
+              <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${paymentMethod === 'Online' ? 'border-brand' : 'border-zinc-300'}`}>
+                {paymentMethod === 'Online' && <div className="w-2.5 h-2.5 rounded-full bg-brand"></div>}
               </div>
             </button>
 
             <button 
               onClick={() => setPaymentMethod("COD")}
-              className={`w-full flex items-center justify-between p-4 rounded-2xl border-2 transition-colors active:scale-95 ${paymentMethod === 'COD' ? 'border-[#CCFF00] bg-zinc-900 text-white' : 'border-zinc-100 hover:border-zinc-200'}`}
+              className={`w-full flex items-center justify-between p-4 rounded-2xl border-2 transition-colors active:scale-95 ${paymentMethod === 'COD' ? 'border-brand bg-zinc-900 text-white' : 'border-zinc-100 hover:border-zinc-200'}`}
             >
               <div className="flex items-center gap-3">
-                <Banknote size={20} className={paymentMethod === 'COD' ? 'text-[#CCFF00]' : 'text-zinc-500'} />
+                <Banknote size={20} className={paymentMethod === 'COD' ? 'text-brand' : 'text-zinc-500'} />
                 <span className="font-bold">Cash on Delivery</span>
               </div>
-              <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${paymentMethod === 'COD' ? 'border-[#CCFF00]' : 'border-zinc-300'}`}>
-                {paymentMethod === 'COD' && <div className="w-2.5 h-2.5 rounded-full bg-[#CCFF00]"></div>}
+              <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${paymentMethod === 'COD' ? 'border-brand' : 'border-zinc-300'}`}>
+                {paymentMethod === 'COD' && <div className="w-2.5 h-2.5 rounded-full bg-brand"></div>}
               </div>
             </button>
           </div>
@@ -389,7 +394,7 @@ export default function CheckoutView() {
             whileTap={{ scale: 0.95 }}
             onClick={handlePlaceOrder}
             disabled={isProcessing || items.length === 0}
-            className="w-full bg-[#CCFF00] text-black font-black text-lg rounded-full py-5 text-center shadow-[0_10px_30px_rgba(204,255,0,0.4)] disabled:opacity-80 disabled:cursor-not-allowed transition-all hover:shadow-[0_10px_40px_rgba(204,255,0,0.6)]"
+            className="w-full bg-brand text-black font-black text-lg rounded-full py-5 text-center shadow-[0_10px_30px_rgba(204,255,0,0.4)] disabled:opacity-80 disabled:cursor-not-allowed transition-all hover:shadow-[0_10px_40px_color-mix(in_srgb,var(--color-brand)_60%,transparent)]"
           >
             {isProcessing ? (
               <span className="flex items-center justify-center gap-2">

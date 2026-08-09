@@ -1,4 +1,5 @@
 "use client";
+import { useTenantStore } from "@/lib/tenant-store";
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -11,6 +12,7 @@ import { markNotificationRead } from "@/lib/db";
 import { toast } from "sonner";
 
 export default function CustomerHeader() {
+  const tenantProfile = useTenantStore((state) => state.profile);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   
@@ -47,7 +49,7 @@ export default function CustomerHeader() {
   };
 
   const navLinks = [
-    { name: "Home", href: "/pickles", icon: <Home size={20} /> },
+    { name: "Home", href: "/products", icon: <Home size={20} /> },
     { name: "Coupons", href: "/coupons", icon: <Ticket size={20} /> },
     { name: "My Orders", href: "/profile", icon: <ShoppingBag size={20} /> },
     { name: "My Profile", href: "/profile", icon: <User size={20} /> },
@@ -57,7 +59,7 @@ export default function CustomerHeader() {
 
   return (
     <>
-      <header className="px-6 pt-12 pb-4 flex justify-between items-center sticky top-0 z-40 bg-[#F2F1E8]/70 backdrop-blur-xl border-b border-white/50 shadow-sm transition-all">
+      <header className="px-6 pt-12 pb-4 flex justify-between items-center sticky top-0 z-40 bg-[#F2F1E8]/70 backdrop-blur-xl border-b border-white/50 shadow-sm transition-all print:hidden">
         <button 
           onClick={() => setIsDrawerOpen(true)}
           className="w-12 h-12 rounded-full bg-white/80 backdrop-blur-md border border-white flex items-center justify-center shadow-sm active:scale-95 transition-all hover:bg-white"
@@ -108,10 +110,10 @@ export default function CustomerHeader() {
             >
               <div className="p-6 border-b border-zinc-100 flex items-center justify-between bg-[#F2F1E8]/50">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-zinc-900 text-[#CCFF00] rounded-xl flex items-center justify-center font-black text-xl">
-                    A
+                  <div className="w-10 h-10 flex items-center justify-center font-black text-xl">
+                    <img src="/logo.png" alt="Logo" className="w-full h-full object-contain" />
                   </div>
-                  <span className="font-black text-lg text-zinc-900 tracking-tight">Amma Pickles</span>
+                  <span className="font-black text-lg text-zinc-900 tracking-tight">{tenantProfile?.name || "Store"}</span>
                 </div>
                 <button 
                   onClick={() => setIsDrawerOpen(false)}
@@ -142,7 +144,7 @@ export default function CustomerHeader() {
                 <div className="p-4 border-t border-zinc-100">
                   <button 
                     onClick={handleLogout}
-                    className="flex items-center gap-4 px-4 py-3.5 rounded-2xl w-full text-red-500 font-bold hover:bg-red-50 active:bg-red-100 transition-colors"
+                    className="flex items-center gap-4 px-4 py-3.5 rounded-2xl w-full text-red-500 font-bold hover:bg-red-50 active:bg-red-100 transition-colors transition-all active:scale-95"
                   >
                     <LogOut size={20} />
                     Logout

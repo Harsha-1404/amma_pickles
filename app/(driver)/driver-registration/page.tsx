@@ -1,5 +1,4 @@
 "use client";
-
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Bike, Loader2, Navigation, MapPin } from "lucide-react";
@@ -43,7 +42,7 @@ export default function DriverRegistrationView() {
       const newDriverPayload = {
         auth_user_id: null,
         driver_code: driverCode, 
-        email: `${form.phone}@driver.ammapickles.com`,
+        email: `${form.phone}@driver.platform.com`,
         name: form.name,
         phone: form.phone,
         vehicle_type: form.vehicleType,
@@ -74,7 +73,7 @@ export default function DriverRegistrationView() {
     return (
       <div className="min-h-screen bg-zinc-900 flex flex-col items-center justify-center font-sans p-6">
         <div className="bg-zinc-800/80 backdrop-blur-xl border border-zinc-700 p-8 rounded-3xl max-w-sm w-full text-center shadow-2xl">
-          <div className="w-16 h-16 bg-[#CCFF00] rounded-full mx-auto flex items-center justify-center mb-6">
+          <div className="w-16 h-16 bg-brand rounded-full mx-auto flex items-center justify-center mb-6">
             <Bike size={32} className="text-black" />
           </div>
           <h1 className="text-2xl font-black text-white mb-2">Application Submitted!</h1>
@@ -82,12 +81,12 @@ export default function DriverRegistrationView() {
           
           <div className="bg-black/50 border border-zinc-700 p-4 rounded-xl mb-8">
             <p className="text-xs text-zinc-500 font-bold uppercase tracking-wider mb-1">Your Driver Code</p>
-            <p className="text-3xl font-black text-[#CCFF00]">{successCode}</p>
+            <p className="text-3xl font-black text-brand">{successCode}</p>
           </div>
 
           <button 
             onClick={() => router.push("/driver-login")}
-            className="w-full bg-[#CCFF00] text-black font-bold py-3.5 rounded-xl hover:bg-[#bbf000] transition-colors"
+            className="w-full bg-brand text-black font-bold py-3.5 rounded-xl hover:bg-brand/90 transition-colors"
           >
             Go to Login
           </button>
@@ -100,13 +99,13 @@ export default function DriverRegistrationView() {
     <div className="min-h-screen bg-zinc-900 flex flex-col font-sans relative overflow-hidden">
       
       {/* Background Decor */}
-      <div className="absolute top-[-20%] right-[-10%] w-[500px] h-[500px] bg-[#CCFF00] rounded-full blur-[150px] opacity-20 pointer-events-none" />
+      <div className="absolute top-[-20%] right-[-10%] w-[500px] h-[500px] bg-brand rounded-full blur-[150px] opacity-20 pointer-events-none" />
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col justify-center px-6 py-12 relative z-10 max-w-md mx-auto w-full">
         
         <div className="text-center mb-8">
-          <div className="w-16 h-16 bg-[#CCFF00] rounded-3xl mx-auto flex items-center justify-center mb-4 shadow-lg">
+          <div className="w-16 h-16 bg-brand rounded-3xl mx-auto flex items-center justify-center mb-4 shadow-lg">
             <Bike size={32} className="text-black" />
           </div>
           <h1 className="text-2xl font-black text-white leading-tight">
@@ -127,7 +126,7 @@ export default function DriverRegistrationView() {
                   value={form.name}
                   onChange={(e) => setForm({...form, name: e.target.value})}
                   placeholder="John Doe" 
-                  className="w-full bg-zinc-900/80 border border-zinc-700 rounded-xl py-3 px-4 text-white text-sm font-medium outline-none focus:border-[#CCFF00] transition-colors"
+                  className="w-full bg-zinc-900/80 border border-zinc-700 rounded-xl py-3 px-4 text-white text-sm font-medium outline-none focus:border-brand transition-colors"
                   required
                 />
               </div>
@@ -139,7 +138,7 @@ export default function DriverRegistrationView() {
                   value={form.phone}
                   onChange={(e) => setForm({...form, phone: e.target.value})}
                   placeholder="9876543210" 
-                  className="w-full bg-zinc-900/80 border border-zinc-700 rounded-xl py-3 px-4 text-white text-sm font-medium outline-none focus:border-[#CCFF00] transition-colors"
+                  className="w-full bg-zinc-900/80 border border-zinc-700 rounded-xl py-3 px-4 text-white text-sm font-medium outline-none focus:border-brand transition-colors"
                   required
                 />
               </div>
@@ -149,7 +148,7 @@ export default function DriverRegistrationView() {
                 <select 
                   value={form.vehicleType}
                   onChange={(e) => setForm({...form, vehicleType: e.target.value})}
-                  className="w-full bg-zinc-900/80 border border-zinc-700 rounded-xl py-3 px-4 text-white text-sm font-medium outline-none focus:border-[#CCFF00] transition-colors appearance-none"
+                  className="w-full bg-zinc-900/80 border border-zinc-700 rounded-xl py-3 px-4 text-white text-sm font-medium outline-none focus:border-brand transition-colors appearance-none"
                   required
                 >
                   <option value="" disabled>Select</option>
@@ -166,7 +165,7 @@ export default function DriverRegistrationView() {
                   value={form.vehicleNumber}
                   onChange={(e) => setForm({...form, vehicleNumber: e.target.value})}
                   placeholder="AP 16 AB 1234" 
-                  className="w-full bg-zinc-900/80 border border-zinc-700 rounded-xl py-3 px-4 text-white text-sm font-medium outline-none focus:border-[#CCFF00] transition-colors uppercase"
+                  className="w-full bg-zinc-900/80 border border-zinc-700 rounded-xl py-3 px-4 text-white text-sm font-medium outline-none focus:border-brand transition-colors uppercase"
                   required
                 />
               </div>
@@ -177,7 +176,7 @@ export default function DriverRegistrationView() {
             <button 
               type="submit"
               disabled={isProcessing}
-              className="w-full bg-[#CCFF00] text-black font-black py-4 rounded-xl flex items-center justify-center gap-2 hover:bg-[#bbf000] active:scale-95 transition-all shadow-lg disabled:opacity-70 disabled:cursor-not-allowed mt-8"
+              className="w-full bg-brand text-black font-black py-4 rounded-xl flex items-center justify-center gap-2 hover:bg-brand/90 active:scale-95 transition-all shadow-lg disabled:opacity-70 disabled:cursor-not-allowed mt-8"
             >
               {isProcessing ? <Loader2 className="animate-spin" size={20} /> : "Submit Registration"}
             </button>

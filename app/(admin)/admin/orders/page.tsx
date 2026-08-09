@@ -1,5 +1,4 @@
 "use client";
-
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, Filter, LayoutGrid, List, Package } from "lucide-react";
@@ -8,7 +7,7 @@ import { useLiveOrders, useLiveDrivers, useLiveCustomers } from "@/hooks/useReal
 import { updateOrderStatus as dbUpdateOrderStatus } from "@/lib/db";
 import { toast } from "sonner";
 import OrderCard from "@/components/admin/OrderCard";
-import OrderExpandPanel from "@/components/admin/OrderExpandPanel";
+import OrderDrawer from "@/components/admin/OrderDrawer";
 
 export default function AdminOrders() {
   const { orders } = useLiveOrders();
@@ -37,15 +36,13 @@ export default function AdminOrders() {
     }
   };
 
-  const handleCancelOrder = async (id: string) => {
-    if (confirm("Are you sure you want to cancel this order?")) {
-      try {
-        await dbUpdateOrderStatus(id, "Cancelled");
-        toast.success("Order cancelled successfully.");
-      } catch (error: any) {
-        console.error(error);
-        toast.error(error.message || "Failed to cancel order");
-      }
+  const handleCancelOrder = async (id: string, reason?: string) => {
+    try {
+      await dbUpdateOrderStatus(id, "Cancelled", undefined, reason);
+      toast.success("Order cancelled successfully.");
+    } catch (error: any) {
+      console.error(error);
+      toast.error(error.message || "Failed to cancel order");
     }
   };
 
@@ -152,19 +149,20 @@ export default function AdminOrders() {
         </div>
       )}
 
-      {/* Expand Panel Overlay */}
-      <AnimatePresence>
-        {expandedOrder && (
-          <OrderExpandPanel
-            order={expandedOrder}
-            customer={expandedCustomer}
-            driver={expandedDriver}
-            allOrders={orders}
-            customers={customers}
-            onClose={() => setExpandedOrderId(null)}
-          />
-        )}
-      </AnimatePresence>
+      {/* Drawer Overlay */}
+      {expandedOrder && (
+        <OrderDrawer
+          order={expandedOrder}
+          customer={expandedCustomer}
+          driver={expandedDriver}
+          drivers={drivers}
+          allOrders={orders}
+          customers={customers}
+          onClose={() => setExpandedOrderId(null)}
+          onStatusChange={handleStatusChange}
+          onCancel={handleCancelOrder}
+        />
+      )}
     </div>
   );
 }

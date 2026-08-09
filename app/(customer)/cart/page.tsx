@@ -1,5 +1,4 @@
 "use client";
-
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, Trash2, Plus, Minus, Home, ShoppingBag, User } from "lucide-react";
 import Link from "next/link";
@@ -42,7 +41,7 @@ export default function CartView() {
               <motion.div 
                 animate={{ scale: [1, 1.05, 1], rotate: [0, 2, -2, 0] }}
                 transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                className="absolute inset-0 bg-[#CCFF00] rounded-[40%] blur-[30px] opacity-20"
+                className="absolute inset-0 bg-brand rounded-[40%] blur-[30px] opacity-20"
               />
               <div className="absolute inset-0 flex items-center justify-center">
                 <ShoppingBag size={80} className="text-zinc-200 stroke-1" />
@@ -50,10 +49,10 @@ export default function CartView() {
             </div>
             <h2 className="text-2xl font-black text-zinc-900 tracking-tight">Your cart is empty</h2>
             <p className="text-zinc-500 mt-2 mb-8 max-w-[250px]">
-              Looks like you haven't added any of our delicious pickles yet.
+              Looks like you haven't added any items to your cart yet.
             </p>
-            <Link href="/pickles" className="bg-zinc-900 text-[#CCFF00] px-8 py-4 rounded-full font-black shadow-xl hover:scale-105 active:scale-95 transition-all">
-              Explore Our Pickles
+            <Link href="/products" className="bg-zinc-900 text-brand px-8 py-4 rounded-full font-black shadow-xl hover:scale-105 active:scale-95 transition-all">
+              Explore Menu
             </Link>
           </motion.div>
         ) : (
@@ -158,7 +157,7 @@ export default function CartView() {
               <motion.button
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.95 }}
-                className="w-full bg-[#CCFF00] text-black font-black text-lg rounded-full py-5 text-center shadow-[0_10px_30px_rgba(204,255,0,0.4)] transition-shadow hover:shadow-[0_10px_40px_rgba(204,255,0,0.6)]"
+                className="w-full bg-brand text-black font-black text-lg rounded-full py-5 text-center shadow-[0_10px_30px_rgba(204,255,0,0.4)] transition-shadow hover:shadow-[0_10px_40px_color-mix(in_srgb,var(--color-brand)_60%,transparent)]"
               >
                 Proceed to Checkout
               </motion.button>
@@ -169,9 +168,9 @@ export default function CartView() {
 
       {/* Floating Bottom Navigation */}
       <div className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-white/95 backdrop-blur-md rounded-full shadow-[0_8px_30px_rgb(0,0,0,0.12)] px-8 py-4 flex items-center justify-between w-[80%] max-w-[340px] z-50">
-         <Link href="/pickles" className={`flex flex-col items-center justify-center transition-all active:scale-95 ${pathname === '/pickles' ? 'text-black' : 'text-zinc-400 hover:text-zinc-600'}`}>
-           <div className={`w-12 h-12 rounded-full flex items-center justify-center ${pathname === '/pickles' ? 'bg-black text-white' : 'bg-transparent'}`}>
-             <Home size={22} strokeWidth={pathname === '/pickles' ? 2.5 : 2} />
+         <Link href="/products" className={`flex flex-col items-center justify-center transition-all active:scale-95 ${pathname === '/products' ? 'text-black' : 'text-zinc-400 hover:text-zinc-600'}`}>
+           <div className={`w-12 h-12 rounded-full flex items-center justify-center ${pathname === '/products' ? 'bg-black text-white' : 'bg-transparent'}`}>
+             <Home size={22} strokeWidth={pathname === '/products' ? 2.5 : 2} />
            </div>
          </Link>
 
@@ -183,7 +182,7 @@ export default function CartView() {
              <motion.div 
                initial={{ scale: 0 }}
                animate={{ scale: 1 }}
-               className="absolute top-0 right-0 w-5 h-5 bg-[#CCFF00] text-black text-[10px] font-bold rounded-full flex items-center justify-center border-2 border-white shadow-sm"
+               className="absolute top-0 right-0 w-5 h-5 bg-brand text-black text-[10px] font-bold rounded-full flex items-center justify-center border-2 border-white shadow-sm"
              >
                {totalItems}
              </motion.div>

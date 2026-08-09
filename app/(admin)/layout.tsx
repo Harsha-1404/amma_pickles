@@ -1,4 +1,5 @@
 "use client";
+import { useTenantStore } from "@/lib/tenant-store";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -29,21 +30,22 @@ const menuItems = [
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  const tenantProfile = useTenantStore((s) => s.profile);
   const pathname = usePathname();
   const logout = useAuthStore((state) => state.logout);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   return (
     // Break out of the mobile container constraints using fixed full screen wrapper
-    <div className="fixed inset-0 z-[100] w-screen h-screen bg-zinc-50 flex overflow-hidden font-sans text-zinc-900">
+    <div className="fixed inset-0 z-[100] w-screen h-screen bg-zinc-50 flex overflow-hidden font-sans text-zinc-900 print:static print:h-auto print:w-auto print:overflow-visible">
       
       {/* Desktop Sidebar */}
-      <aside className="hidden md:flex w-64 flex-col bg-white border-r border-zinc-200">
+      <aside className="hidden md:flex w-64 flex-col bg-white border-r border-zinc-200 print:hidden">
         <div className="h-16 flex items-center px-6 border-b border-zinc-200">
-          <div className="w-8 h-8 bg-zinc-900 text-[#CCFF00] rounded-lg flex items-center justify-center font-black mr-3">
+          <div className="w-8 h-8 bg-zinc-900 text-brand rounded-lg flex items-center justify-center font-black mr-3">
             A
           </div>
-          <span className="font-black text-lg">Amma Pickles</span>
+          <span className="font-black text-lg">{tenantProfile?.name || "Store"}</span>
         </div>
         
         <nav className="flex-1 py-4 px-3 space-y-1 overflow-y-auto">
@@ -53,12 +55,22 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <Link 
                 key={item.name} 
                 href={item.href}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors font-medium ${
-                  isActive ? "bg-zinc-900 text-white shadow-md" : "text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"
+                className={`relative flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors font-medium ${
+                  isActive ? "text-white" : "text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50"
                 }`}
               >
-                {item.icon}
-                {item.name}
+                {isActive && (
+                  <motion.div
+                    layoutId="admin-sidebar-active"
+                    className="absolute inset-0 bg-zinc-900 rounded-xl shadow-md"
+                    initial={false}
+                    transition={{ type: "spring", stiffness: 350, damping: 30 }}
+                  />
+                )}
+                <span className="relative z-10 flex items-center gap-3">
+                  {item.icon}
+                  {item.name}
+                </span>
               </Link>
             )
           })}
@@ -67,7 +79,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <div className="p-4 border-t border-zinc-200">
           <button 
             onClick={logout}
-            className="flex items-center gap-3 px-3 py-2.5 rounded-xl w-full text-red-500 font-medium hover:bg-red-50 transition-colors"
+            className="flex items-center gap-3 px-3 py-2.5 rounded-xl w-full text-red-500 font-medium hover:bg-red-50 transition-colors transition-all active:scale-95"
           >
             <LogOut size={20} />
             Logout
@@ -76,15 +88,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       </aside>
 
       {/* Mobile Header & Content Wrapper */}
-      <div className="flex-1 flex flex-col h-full overflow-hidden">
+      <div className="flex-1 flex flex-col h-full overflow-hidden print:overflow-visible print:h-auto">
         
         {/* Mobile Header */}
-        <header className="md:hidden h-16 bg-white border-b border-zinc-200 flex items-center justify-between px-4 shrink-0">
+        <header className="md:hidden h-16 bg-white border-b border-zinc-200 flex items-center justify-between px-4 shrink-0 print:hidden">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-zinc-900 text-[#CCFF00] rounded-lg flex items-center justify-center font-black">
+            <div className="w-8 h-8 bg-zinc-900 text-brand rounded-lg flex items-center justify-center font-black">
               A
             </div>
-            <span className="font-black">Amma Pickles</span>
+            <span className="font-black">{tenantProfile?.name || "Store"}</span>
           </div>
           <button 
             onClick={() => setIsMobileMenuOpen(true)}
@@ -137,7 +149,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                       href={item.href}
                       onClick={() => setIsMobileMenuOpen(false)}
                       className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-colors font-bold ${
-                        isActive ? "bg-zinc-900 text-[#CCFF00] shadow-md" : "text-zinc-600 hover:bg-zinc-100"
+                        isActive ? "bg-zinc-900 text-brand shadow-md" : "text-zinc-600 hover:bg-zinc-100"
                       }`}
                     >
                       {item.icon}

@@ -14,6 +14,21 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async redirects() {
+    if (isAndroid) return [];
+    return [
+      {
+        source: '/pickles',
+        destination: '/products',
+        permanent: true,
+      },
+      {
+        source: '/pickles/:path*',
+        destination: '/products/:path*',
+        permanent: true,
+      }
+    ];
+  },
 };
 
 export default nextConfig;

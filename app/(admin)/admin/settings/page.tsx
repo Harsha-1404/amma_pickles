@@ -1,17 +1,16 @@
 "use client";
-
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { Store, Phone, MapPin, Truck, Landmark, UploadCloud, Save, Loader2, ToggleLeft, ToggleRight, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { fetchFeatureFlags, updateFeatureFlag, updateBusinessProfile } from "@/lib/db";
-import { useBusinessStore } from "@/lib/business-store";
+import { useTenantStore } from "@/lib/tenant-store";
 import { supabase } from "@/lib/supabase";
 import imageCompression from 'browser-image-compression';
 import Image from "next/image";
 
 export default function AdminSettings() {
-  const { profile, fetchProfile, updateProfileLocal } = useBusinessStore();
+  const { profile, updateProfileLocal } = useTenantStore();
   
   const [isSaving, setIsSaving] = useState(false);
   const [featureFlags, setFeatureFlags] = useState<{id: string, feature_name: string, is_enabled: boolean}[]>([]);
@@ -21,6 +20,13 @@ export default function AdminSettings() {
   const [name, setName] = useState("");
   const [supportPhone, setSupportPhone] = useState("");
   const [address, setAddress] = useState("");
+  const [themeColor, setThemeColor] = useState("#CCFF00");
+  const [slug, setSlug] = useState("");
+  
+  // Delivery Settings State
+  const [deliveryFee, setDeliveryFee] = useState<number>(40);
+  const [freeDeliveryThreshold, setFreeDeliveryThreshold] = useState<number>(500);
+  const [deliveryRadius, setDeliveryRadius] = useState<number>(5);
   
   // File upload state
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -44,6 +50,11 @@ export default function AdminSettings() {
       setName(profile.name || "");
       setSupportPhone(profile.support_phone || "");
       setAddress(profile.address || "");
+      setThemeColor(profile.theme_color || "#CCFF00");
+      setSlug(profile.slug || "");
+      setDeliveryFee(profile.delivery_fee ?? 40);
+      setFreeDeliveryThreshold(profile.free_delivery_threshold ?? 500);
+      setDeliveryRadius(profile.delivery_radius_km ?? 5);
       if (profile.logo_url) {
         setPreviewUrl(profile.logo_url);
       }
@@ -121,7 +132,12 @@ export default function AdminSettings() {
         name,
         support_phone: supportPhone,
         address,
-        logo_url: finalLogoUrl
+        logo_url: finalLogoUrl,
+        theme_color: themeColor,
+        slug: slug,
+        delivery_fee: deliveryFee,
+        free_delivery_threshold: freeDeliveryThreshold,
+        delivery_radius_km: deliveryRadius
       };
       
       await updateBusinessProfile(updatedData);
@@ -161,6 +177,41 @@ export default function AdminSettings() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+            <div>
+              <label className="block text-xs font-bold text-zinc-500 uppercase mb-2">Store Domain (Slug)</label>
+              <input 
+                type="text" 
+                value={slug}
+                onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
+                required
+                className="w-full bg-zinc-50 border border-zinc-200 rounded-xl py-3 px-4 outline-none focus:border-zinc-400 transition-colors font-medium text-zinc-900" 
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-zinc-500 uppercase mb-2">Brand Theme Color</label>
+              <div className="flex items-center gap-3">
+                <div 
+                  className="w-12 h-12 rounded-xl border border-zinc-200 overflow-hidden shrink-0 shadow-sm"
+                  style={{ backgroundColor: themeColor }}
+                >
+                  <input 
+                    type="color" 
+                    value={themeColor}
+                    onChange={(e) => setThemeColor(e.target.value)}
+                    className="w-full h-full opacity-0 cursor-pointer" 
+                  />
+                </div>
+                <input 
+                  type="text" 
+                  value={themeColor}
+                  onChange={(e) => setThemeColor(e.target.value)}
+                  className="w-full bg-zinc-50 border border-zinc-200 rounded-xl py-3 px-4 outline-none focus:border-zinc-400 transition-colors font-medium text-zinc-900 uppercase" 
+                />
+              </div>
+            </div>
+
             
             <div className="md:col-span-2">
               <label className="block text-xs font-bold text-zinc-500 uppercase mb-2">Business Logo</label>
@@ -256,17 +307,47 @@ export default function AdminSettings() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             
             <div>
-              <label className="block text-xs font-bold text-zinc-500 uppercase mb-2">Delivery Charges (₹)</label>
+              <label className="block text-xs font-bold text-zinc-500 uppercase mb-2">Delivery Fee (₹)</label>
               <div className="relative">
                 <Truck size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400" />
-                <input type="number" defaultValue="40" disabled className="w-full bg-zinc-50 border border-zinc-200 rounded-xl py-3 pl-11 pr-4 outline-none focus:border-zinc-400 transition-colors font-bold text-zinc-900" />
+                <input 
+                  type="number" 
+                  min="0"
+                  value={deliveryFee}
+                  onChange={(e) => setDeliveryFee(parseInt(e.target.value) || 0)}
+                  className="w-full bg-zinc-50 border border-zinc-200 rounded-xl py-3 pl-11 pr-4 outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-400 transition-all font-bold text-zinc-900" 
+                />
               </div>
-              <p className="text-xs text-zinc-400 mt-2">Flat rate applied to all orders.</p>
+              <p className="text-xs text-zinc-400 mt-2">Flat rate applied to orders.</p>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-zinc-500 uppercase mb-2">Free Delivery Threshold (₹)</label>
+              <input 
+                type="number" 
+                min="0"
+                value={freeDeliveryThreshold}
+                onChange={(e) => setFreeDeliveryThreshold(parseInt(e.target.value) || 0)}
+                className="w-full bg-zinc-50 border border-zinc-200 rounded-xl py-3 px-4 outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-400 transition-all font-medium text-zinc-900" 
+              />
+              <p className="text-xs text-zinc-400 mt-2">Free delivery if subtotal ≥ this amount.</p>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-zinc-500 uppercase mb-2">Max Delivery Radius (KM)</label>
+              <input 
+                type="number" 
+                min="0"
+                value={deliveryRadius}
+                onChange={(e) => setDeliveryRadius(parseInt(e.target.value) || 0)}
+                className="w-full bg-zinc-50 border border-zinc-200 rounded-xl py-3 px-4 outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-400 transition-all font-medium text-zinc-900" 
+              />
+              <p className="text-xs text-zinc-400 mt-2">Limits checkout to addresses within this radius.</p>
             </div>
 
             <div>
               <label className="block text-xs font-bold text-zinc-500 uppercase mb-2">Store UPI ID</label>
-              <input type="text" defaultValue="ammapickles@okhdfcbank" disabled className="w-full bg-zinc-50 border border-zinc-200 rounded-xl py-3 px-4 outline-none focus:border-zinc-400 transition-colors font-medium text-zinc-900" />
+              <input type="text" defaultValue="ammapickles@okhdfcbank" disabled className="w-full bg-zinc-50 border border-zinc-200 rounded-xl py-3 px-4 outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-400 transition-all transition-colors font-medium text-zinc-900" />
               <p className="text-xs text-zinc-400 mt-2">For manual QR payments during delivery.</p>
             </div>
 
@@ -307,7 +388,7 @@ export default function AdminSettings() {
                     className="flex-shrink-0 transition-transform active:scale-95"
                   >
                     {flag.is_enabled ? (
-                      <ToggleRight size={40} className="text-[#CCFF00]" />
+                      <ToggleRight size={40} className="text-brand" />
                     ) : (
                       <ToggleLeft size={40} className="text-zinc-300" />
                     )}
@@ -325,7 +406,7 @@ export default function AdminSettings() {
             whileTap={{ scale: 0.98 }}
             disabled={isSaving}
             type="submit"
-            className="bg-zinc-900 text-[#CCFF00] font-black px-8 py-4 rounded-xl flex items-center gap-3 shadow-xl hover:bg-zinc-800 transition-colors disabled:opacity-80"
+            className="bg-zinc-900 text-brand font-black px-8 py-4 rounded-xl flex items-center gap-3 shadow-xl hover:bg-zinc-800 transition-colors disabled:opacity-80"
           >
             {isSaving ? <Loader2 size={20} className="animate-spin" /> : <Save size={20} />}
             {isSaving ? "Saving Config..." : "Save Settings"}

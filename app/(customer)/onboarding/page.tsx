@@ -1,5 +1,4 @@
 "use client";
-
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { MapPin, Navigation, User, Phone, Loader2, ArrowRight, Building, Map, Settings } from "lucide-react";
@@ -76,7 +75,7 @@ export default function CustomerOnboarding() {
       toast.success("Profile setup complete!");
       // Adding a small delay to let Zustand finish propagating its state changes
       setTimeout(() => {
-        router.push("/pickles");
+        router.push("/products");
       }, 500);
     } catch (error) {
       toast.error("Failed to save profile. Please try again.");
@@ -92,18 +91,18 @@ export default function CustomerOnboarding() {
     <div className="min-h-screen bg-[#F2F1E8] flex flex-col font-sans p-6 pb-24 relative overflow-hidden">
       
       {/* Decorative Blob */}
-      <div className="absolute top-[-10%] right-[-10%] w-72 h-72 bg-[#CCFF00] rounded-full blur-[100px] opacity-40"></div>
+      <div className="absolute top-[-10%] right-[-10%] w-72 h-72 bg-brand rounded-full blur-[100px] opacity-40"></div>
 
       <motion.div 
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         className="mt-12 mb-8 relative z-10"
       >
-        <div className="w-16 h-16 bg-zinc-900 text-[#CCFF00] rounded-2xl flex items-center justify-center font-black text-3xl shadow-xl mb-6">
+        <div className="w-16 h-16 bg-zinc-900 text-brand rounded-2xl flex items-center justify-center font-black text-3xl shadow-xl mb-6">
           A
         </div>
         <h1 className="text-3xl font-black text-zinc-900 leading-tight">Complete Your <br/>Profile</h1>
-        <p className="text-zinc-500 font-medium mt-2">Just a few details before you can start ordering Amma Pickles.</p>
+        <p className="text-zinc-500 font-medium mt-2">Just a few details before you can start ordering.</p>
       </motion.div>
 
       <form onSubmit={handleCompleteSetup} className="space-y-5 relative z-10">
@@ -198,7 +197,7 @@ export default function CustomerOnboarding() {
         {/* Address Form */}
         <div className="bg-white p-5 rounded-2xl shadow-sm border border-zinc-200 space-y-4">
           <h3 className="text-sm font-bold text-zinc-900 flex items-center gap-2 mb-2">
-            <MapPin size={18} className="text-[#CCFF00]" /> Delivery Address
+            <MapPin size={18} className="text-brand" /> Delivery Address
           </h3>
           
           <div className="grid grid-cols-1 gap-4">
@@ -268,7 +267,7 @@ export default function CustomerOnboarding() {
           whileTap={{ scale: 0.98 }}
           type="submit"
           disabled={isSaving}
-          className="w-full bg-zinc-900 text-[#CCFF00] font-black text-lg rounded-2xl py-4 mt-8 flex items-center justify-center gap-2 shadow-xl disabled:opacity-80 transition-all"
+          className="w-full bg-zinc-900 text-brand font-black text-lg rounded-2xl py-4 mt-8 flex items-center justify-center gap-2 shadow-xl disabled:opacity-80 transition-all"
         >
           {isSaving ? <Loader2 size={24} className="animate-spin" /> : "Complete Setup"} 
           {!isSaving && <ArrowRight size={20} />}

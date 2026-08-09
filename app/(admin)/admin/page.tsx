@@ -1,5 +1,4 @@
 "use client";
-
 import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, PieChart, Pie, Cell } from "recharts";
@@ -29,7 +28,7 @@ function isThisMonth(dateStr: string) {
   return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
 }
 
-const COLORS = ['#CCFF00', '#3b82f6', '#a855f7', '#f97316', '#22c55e', '#ef4444', '#eab308'];
+const COLORS = ['var(--color-brand)', '#3b82f6', '#a855f7', '#f97316', '#22c55e', '#ef4444', '#eab308'];
 
 export default function AdminDashboard() {
   const { orders } = useLiveOrders();
@@ -162,7 +161,7 @@ export default function AdminDashboard() {
           <Link href="/admin/products" className="bg-white border border-zinc-200 text-zinc-700 px-4 py-2 rounded-xl font-bold flex items-center gap-2 hover:bg-zinc-50 transition-colors shadow-sm text-sm">
             <Plus size={16} /> Add Product
           </Link>
-          <Link href="/admin/orders" className="bg-zinc-900 text-[#CCFF00] px-4 py-2 rounded-xl font-bold flex items-center gap-2 hover:bg-zinc-800 transition-colors shadow-md text-sm">
+          <Link href="/admin/orders" className="bg-zinc-900 text-brand px-4 py-2 rounded-xl font-bold flex items-center gap-2 hover:bg-zinc-800 transition-colors shadow-md text-sm transition-all active:scale-95 hover:bg-zinc-800">
             <ShoppingCart size={16} /> Orders
           </Link>
         </div>
@@ -171,10 +170,10 @@ export default function AdminDashboard() {
       {/* AI Insights Banner */}
       {analytics.insights.length > 0 && (
         <motion.div {...card(0.05)} className="bg-gradient-to-r from-zinc-900 via-zinc-800 to-zinc-900 rounded-2xl p-4 text-white overflow-hidden relative">
-          <div className="absolute -right-8 -top-8 w-32 h-32 bg-[#CCFF00] rounded-full blur-[60px] opacity-20" />
+          <div className="absolute -right-8 -top-8 w-32 h-32 bg-brand rounded-full blur-[60px] opacity-20" />
           <div className="flex items-center gap-2 mb-2">
-            <Zap size={14} className="text-[#CCFF00]" />
-            <span className="text-[10px] font-black uppercase tracking-wider text-[#CCFF00]">Business Insights</span>
+            <Zap size={14} className="text-brand" />
+            <span className="text-[10px] font-black uppercase tracking-wider text-brand">Business Insights</span>
           </div>
           <div className="flex gap-3 overflow-x-auto pb-1 scrollbar-hide">
             {analytics.insights.map((insight, i) => (
@@ -189,10 +188,10 @@ export default function AdminDashboard() {
       {/* Revenue Row */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <motion.div {...card(0.1)} className="bg-zinc-900 rounded-2xl p-5 text-white relative overflow-hidden group hover:scale-[1.02] transition-transform">
-          <div className="absolute -right-4 -bottom-4 w-24 h-24 bg-[#CCFF00] rounded-full blur-[40px] opacity-20 group-hover:opacity-30 transition-opacity" />
+          <div className="absolute -right-4 -bottom-4 w-24 h-24 bg-brand rounded-full blur-[40px] opacity-20 group-hover:opacity-30 transition-opacity" />
           <div className="flex items-center gap-2 mb-3">
             <div className="w-8 h-8 bg-white/10 rounded-lg flex items-center justify-center">
-              <BarChart3 size={16} className="text-[#CCFF00]" />
+              <BarChart3 size={16} className="text-brand" />
             </div>
           </div>
           <p className="text-zinc-400 text-[10px] font-bold uppercase tracking-wider">Today's Revenue</p>
@@ -267,8 +266,8 @@ export default function AdminDashboard() {
               <AreaChart data={analytics.revenueChartData} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
                 <defs>
                   <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#CCFF00" stopOpacity={0.6}/>
-                    <stop offset="95%" stopColor="#CCFF00" stopOpacity={0}/>
+                    <stop offset="5%" stopColor='var(--color-brand)' stopOpacity={0.6}/>
+                    <stop offset="95%" stopColor='var(--color-brand)' stopOpacity={0}/>
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f4f4f5" />
@@ -278,7 +277,7 @@ export default function AdminDashboard() {
                   contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 25px rgba(0,0,0,0.08)', fontWeight: 600, fontSize: '12px' }}
                   formatter={(value: any, name: any) => [name === 'revenue' ? `₹${value}` : value, name === 'revenue' ? 'Revenue' : 'Orders']}
                 />
-                <Area type="monotone" dataKey="revenue" stroke="#18181b" strokeWidth={2.5} fillOpacity={1} fill="url(#colorRevenue)" activeDot={{ r: 5, fill: '#CCFF00', stroke: '#18181b', strokeWidth: 2 }} />
+                <Area type="monotone" dataKey="revenue" stroke="#18181b" strokeWidth={2.5} fillOpacity={1} fill="url(#colorRevenue)" activeDot={{ r: 5, fill: 'var(--color-brand)', stroke: '#18181b', strokeWidth: 2 }} />
               </AreaChart>
             </ResponsiveContainer>
           </div>

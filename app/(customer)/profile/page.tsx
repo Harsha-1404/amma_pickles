@@ -1,5 +1,4 @@
 "use client";
-
 import { motion } from "framer-motion";
 import { User, Phone, MapPin, Navigation, Edit2, LogOut, Package, ArrowRight, Clock, CheckCircle2, RotateCcw, X, Save, Loader2, Settings } from "lucide-react";
 import { useAuthStore, StructuredAddress } from "@/lib/auth-store";
@@ -224,7 +223,7 @@ export default function ProfileView() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
-        className={`bg-white rounded-[2rem] p-6 shadow-sm border space-y-6 mb-8 transition-colors ${isEditing ? 'border-[#CCFF00]' : 'border-zinc-100'}`}
+        className={`bg-white rounded-[2rem] p-6 shadow-sm border space-y-6 mb-8 transition-colors ${isEditing ? 'border-brand' : 'border-zinc-100'}`}
       >
         <h3 className="font-bold text-zinc-900">Contact Information</h3>
         
@@ -269,7 +268,7 @@ export default function ProfileView() {
                   <button 
                     onClick={handleGetLocation}
                     disabled={isLocating || locationState === 'permanently_denied'}
-                    className="text-xs font-bold bg-blue-50 text-blue-600 px-3 py-1.5 rounded-full flex items-center gap-1 hover:bg-blue-100 transition-colors disabled:opacity-70"
+                    className="text-xs font-bold bg-blue-50 text-blue-600 px-3 py-1.5 rounded-full flex items-center gap-1 hover:bg-blue-100 transition-colors disabled:opacity-70 transition-all active:scale-95"
                   >
                     {isLocating ? <Loader2 size={12} className="animate-spin" /> : <Navigation size={12} />} 
                     {isLocating ? (locationState === 'requesting_permission' ? 'Requesting...' : 'Locating...') : 'Update Location'}
@@ -277,7 +276,7 @@ export default function ProfileView() {
                   {locationState === 'permanently_denied' && (
                     <button
                       onClick={openSettings}
-                      className="text-xs font-bold bg-red-50 text-red-600 px-3 py-1.5 rounded-full flex items-center gap-1 hover:bg-red-100 transition-colors"
+                      className="text-xs font-bold bg-red-50 text-red-600 px-3 py-1.5 rounded-full flex items-center gap-1 hover:bg-red-100 transition-colors transition-all active:scale-95"
                     >
                       <Settings size={12} /> Open Settings
                     </button>
@@ -359,7 +358,7 @@ export default function ProfileView() {
         className="mb-8"
       >
         <h3 className="font-black text-xl text-zinc-900 mb-4 flex items-center gap-2">
-          <Package size={22} className="text-[#CCFF00]" />
+          <Package size={22} className="text-brand" />
           My Orders
         </h3>
         
@@ -373,7 +372,7 @@ export default function ProfileView() {
               <motion.div 
                 animate={{ scale: [1, 1.1, 1], rotate: [0, 5, -5, 0] }}
                 transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-                className="absolute inset-0 bg-[#CCFF00] rounded-full blur-[20px] opacity-20"
+                className="absolute inset-0 bg-brand rounded-full blur-[20px] opacity-20"
               />
               <div className="absolute inset-0 flex items-center justify-center">
                 <Package size={64} className="text-zinc-200 stroke-1" />
@@ -381,9 +380,9 @@ export default function ProfileView() {
             </div>
             <h3 className="text-xl font-black text-zinc-900 tracking-tight">No orders yet</h3>
             <p className="text-zinc-500 mt-2 mb-6 max-w-[200px] text-sm font-medium">
-              You haven't ordered any of our delicious pickles yet!
+              You haven't ordered any of our delicious items yet!
             </p>
-            <Link href="/pickles" className="px-8 py-3 bg-zinc-900 text-[#CCFF00] rounded-full font-black text-sm shadow-md hover:scale-105 active:scale-95 transition-all">
+            <Link href="/products" className="px-8 py-3 bg-zinc-900 text-brand rounded-full font-black text-sm shadow-md hover:scale-105 active:scale-95 transition-all">
               Start Shopping
             </Link>
           </div>
@@ -434,7 +433,7 @@ export default function ProfileView() {
                   <motion.button 
                     whileTap={{ scale: 0.9 }}
                     onClick={() => handleOrderAgain(order)}
-                    className="flex-none bg-[#CCFF00] hover:bg-[#bbf000] text-black w-10 h-10 rounded-xl transition-colors flex items-center justify-center shadow-sm"
+                    className="flex-none bg-brand hover:bg-brand/90 text-black w-10 h-10 rounded-xl transition-colors flex items-center justify-center shadow-sm"
                   >
                     <RotateCcw size={16} />
                   </motion.button>

@@ -1,5 +1,4 @@
 "use client";
-
 import { useState, use, useEffect } from "react";
 import { motion, AnimatePresence, useMotionValue, useTransform, PanInfo } from "framer-motion";
 import { ChevronLeft, Bookmark, RotateCw, Plus, Minus, Loader2 } from "lucide-react";
@@ -89,10 +88,10 @@ const ImageStack = ({ images, productName }: { images: string[], productName: st
           );
         })}
       </AnimatePresence>
-      {deck.length > 1 && (
-        <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 text-xs font-bold text-zinc-400 tracking-widest uppercase flex gap-1">
-          {deck.map((_, i) => (
-            <div key={i} className={`w-1.5 h-1.5 rounded-full ${i === 0 ? 'bg-zinc-800' : 'bg-zinc-300'}`} />
+      {images.length > 1 && (
+        <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 flex gap-1">
+          {images.map((imgUrl, i) => (
+            <div key={i} className={`w-1.5 h-1.5 rounded-full ${imgUrl === deck[0] ? 'bg-zinc-800' : 'bg-zinc-300'}`} />
           ))}
         </div>
       )}
@@ -125,19 +124,23 @@ function ProductDetails({ rawProduct }: { rawProduct: any }) {
   const router = useRouter();
   const addItem = useCartStore((state) => state.addItem);
 
-  // Map AdminProduct to local format
+  // Map AdminProduct to local format with fallback pricing for missing weights
+  const p250 = Number(rawProduct.price_250g) || 0;
+  const p500 = Number(rawProduct.price_500g) > 0 ? Number(rawProduct.price_500g) : Math.round(p250 * 1.9);
+  const p1kg = Number(rawProduct.price_1kg) > 0 ? Number(rawProduct.price_1kg) : Math.round(p250 * 3.6);
+
   const pickle = {
     id: rawProduct.id,
     name: rawProduct.name,
     category: rawProduct.category,
-    basePrice: rawProduct.price_250g,
+    basePrice: p250,
     images: rawProduct.images || [],
     badges: ["Authentic Andhra Spice", "No Preservatives"],
     description: rawProduct.description,
     variants: [
-      { weight: "250g", priceMultiplier: 1, exactPrice: rawProduct.price_250g },
-      { weight: "500g", priceMultiplier: rawProduct.price_500g / rawProduct.price_250g, exactPrice: rawProduct.price_500g },
-      { weight: "1kg", priceMultiplier: rawProduct.price_1kg / rawProduct.price_250g, exactPrice: rawProduct.price_1kg },
+      { weight: "250g", priceMultiplier: 1, exactPrice: p250 },
+      { weight: "500g", priceMultiplier: p250 > 0 ? p500 / p250 : 1.9, exactPrice: p500 },
+      { weight: "1kg", priceMultiplier: p250 > 0 ? p1kg / p250 : 3.6, exactPrice: p1kg },
     ]
   };
   
@@ -227,7 +230,7 @@ function ProductDetails({ rawProduct }: { rawProduct: any }) {
                 onClick={() => setSelectedVariant(variant)}
                 className={`flex-1 py-3 rounded-2xl font-bold transition-all active:scale-95 ${
                   selectedVariant.weight === variant.weight
-                    ? "bg-[#CCFF00] text-black shadow-[0_0_15px_rgba(204,255,0,0.3)]"
+                    ? "bg-brand text-black shadow-[0_0_15px_color-mix(in_srgb,var(--color-brand)_30%,transparent)]"
                     : "bg-zinc-800 text-white border border-zinc-700 hover:bg-zinc-700"
                 }`}
               >
@@ -268,7 +271,7 @@ function ProductDetails({ rawProduct }: { rawProduct: any }) {
           whileTap={{ scale: 0.95 }}
           onClick={handleCheckout}
           disabled={isCheckingOut || !rawProduct.is_active}
-          className="w-full bg-[#CCFF00] disabled:bg-zinc-600 disabled:text-zinc-400 text-black font-black text-lg rounded-full py-5 text-center flex justify-between items-center px-8 shadow-2xl pointer-events-auto disabled:opacity-70 transition-all hover:shadow-[0_10px_40px_rgba(204,255,0,0.6)]"
+          className="w-full bg-brand disabled:bg-zinc-600 disabled:text-zinc-400 text-black font-black text-lg rounded-full py-5 text-center flex justify-between items-center px-8 shadow-2xl pointer-events-auto disabled:opacity-70 transition-all hover:shadow-[0_10px_40px_color-mix(in_srgb,var(--color-brand)_60%,transparent)]"
         >
           {isCheckingOut ? (
              <span className="flex items-center gap-2">

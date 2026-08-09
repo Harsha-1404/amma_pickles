@@ -1,5 +1,4 @@
 "use client";
-
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { LogOut, MapPin, PhoneCall, Navigation, PackageCheck, CheckCircle2, Clock, Power } from "lucide-react";
@@ -100,7 +99,7 @@ export default function DeliveryDashboard() {
           particleCount: 100,
           spread: 70,
           origin: { y: 1 },
-          colors: ['#CCFF00', '#ffffff', '#000000']
+          colors: ['var(--color-brand)', '#ffffff', '#000000']
         });
 
         toast.success(`Order ${id} marked as Delivered! You earned ₹${deliveryFeePerOrder}`);
@@ -114,7 +113,7 @@ export default function DeliveryDashboard() {
     return (
       <div className="min-h-screen bg-[#F2F1E8] flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 border-4 border-[#CCFF00] border-t-transparent rounded-full animate-spin"></div>
+          <div className="w-12 h-12 border-4 border-brand border-t-transparent rounded-full animate-spin"></div>
           <p className="text-zinc-500 font-bold tracking-wide text-sm">LOADING DASHBOARD</p>
         </div>
       </div>
@@ -133,7 +132,7 @@ export default function DeliveryDashboard() {
         </p>
         <button 
           onClick={handleLogout}
-          className="bg-zinc-800 text-white font-bold px-6 py-3 rounded-xl hover:bg-zinc-700 transition-colors"
+          className="bg-zinc-800 text-white font-bold px-6 py-3 rounded-xl hover:bg-zinc-700 transition-colors transition-all active:scale-95"
         >
           Sign Out
         </button>
@@ -148,7 +147,7 @@ export default function DeliveryDashboard() {
       <header className="bg-zinc-900 text-white px-6 pt-12 pb-6 rounded-b-[2.5rem] shadow-xl relative z-20">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 bg-[#CCFF00] text-black rounded-full flex items-center justify-center font-black text-xl">
+            <div className="w-12 h-12 bg-brand text-black rounded-full flex items-center justify-center font-black text-xl">
               {currentDriver?.name ? currentDriver.name.charAt(0).toUpperCase() : "D"}
             </div>
             <div>
@@ -162,7 +161,7 @@ export default function DeliveryDashboard() {
           <div className="flex items-center gap-3">
             <button 
               onClick={toggleOnlineStatus}
-              className={`px-3 py-1.5 rounded-xl font-bold flex items-center gap-1.5 text-xs uppercase tracking-wider transition-all border ${currentDriver?.online_status === 'Online' ? 'bg-[#CCFF00] text-black border-[#CCFF00] shadow-[0_0_15px_rgba(204,255,0,0.3)]' : 'bg-transparent text-zinc-500 border-zinc-700'}`}
+              className={`px-3 py-1.5 rounded-xl font-bold flex items-center gap-1.5 text-xs uppercase tracking-wider transition-all border ${currentDriver?.online_status === 'Online' ? 'bg-brand text-black border-brand shadow-[0_0_15px_color-mix(in_srgb,var(--color-brand)_30%,transparent)]' : 'bg-transparent text-zinc-500 border-zinc-700'}`}
             >
               <Power size={14} />
               {currentDriver?.online_status === 'Online' ? 'Online' : 'Offline'}
@@ -181,7 +180,7 @@ export default function DeliveryDashboard() {
           <div className="grid grid-cols-2 gap-3 mb-6">
             <div className="bg-zinc-800 rounded-2xl p-4 border border-zinc-700">
               <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Total Earnings</p>
-              <p className="font-black text-2xl text-[#CCFF00]">₹{currentDriver.total_earnings || 0}</p>
+              <p className="font-black text-2xl text-brand">₹{currentDriver.total_earnings || 0}</p>
               <p className="text-xs text-zinc-500 mt-1">Pending: ₹{(currentDriver.total_earnings || 0) - (currentDriver.paid_earnings || 0)}</p>
             </div>
             <div className="bg-zinc-800 rounded-2xl p-4 border border-zinc-700">
@@ -195,7 +194,7 @@ export default function DeliveryDashboard() {
         {/* Tab Toggle */}
         <div className="bg-zinc-800 p-1 rounded-full flex relative">
           <motion.div 
-            className="absolute top-1 bottom-1 w-[calc(50%-4px)] bg-[#CCFF00] rounded-full"
+            className="absolute top-1 bottom-1 w-[calc(50%-4px)] bg-brand rounded-full"
             animate={{ left: activeTab === 'active' ? '4px' : 'calc(50%)' }}
             transition={{ type: "spring", stiffness: 300, damping: 25 }}
           />
@@ -291,7 +290,7 @@ export default function DeliveryDashboard() {
                       </button>
                       <button 
                         onClick={() => handleStatusUpdate(order.id, order.status)}
-                        className={`flex-1 text-white font-black rounded-2xl flex items-center justify-center gap-2 active:scale-95 transition-transform shadow-lg ${order.status === 'Assigned' ? 'bg-zinc-900' : 'bg-[#CCFF00] text-black'}`}
+                        className={`flex-1 text-white font-black rounded-2xl flex items-center justify-center gap-2 active:scale-95 transition-transform shadow-lg ${order.status === 'Assigned' ? 'bg-zinc-900' : 'bg-brand text-black'}`}
                       >
                         {order.status === "Assigned" ? "Mark Picked Up" : "Mark Delivered"}
                       </button>

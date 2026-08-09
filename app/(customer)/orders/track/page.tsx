@@ -1,5 +1,4 @@
 "use client";
-
 import { useState, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
@@ -29,7 +28,13 @@ function OrderTrackingContent() {
   if (ordersLoading) {
     return (
       <div className="min-h-screen bg-[#F2F1E8] flex flex-col items-center justify-center font-sans p-6">
-        <div className="w-10 h-10 border-4 border-orange-500 border-t-transparent rounded-full animate-spin"></div>
+        
+      <div className="w-full max-w-2xl mx-auto flex flex-col gap-4 mt-8">
+        <div className="animate-pulse bg-zinc-200/80 h-32 w-full rounded-2xl"></div>
+        <div className="animate-pulse bg-zinc-200/80 h-16 w-full rounded-2xl"></div>
+        <div className="animate-pulse bg-zinc-200/80 h-64 w-full rounded-2xl"></div>
+      </div>
+
       </div>
     );
   }
@@ -127,7 +132,7 @@ function OrderTrackingContent() {
           <h2 className="text-xl font-bold text-zinc-900 mb-1">Order {order.status}</h2>
           <p className="text-xs text-zinc-500 mb-4 uppercase font-semibold">{dateString}</p>
           <div className="text-5xl font-black text-zinc-900 mb-2 tracking-tighter">{timeString}</div>
-          <p className="text-[#CCFF00] font-bold text-sm">Order Placed At</p>
+          <p className="text-brand font-bold text-sm">Order Placed At</p>
         </motion.div>
       </div>
 
@@ -168,7 +173,7 @@ function OrderTrackingContent() {
         {/* Driver Details Card (If Assigned) */}
         {driver && (
           <div className="bg-zinc-800 rounded-3xl p-4 flex items-center gap-4 mb-8">
-            <div className="w-12 h-12 rounded-full bg-zinc-700 flex items-center justify-center text-[#CCFF00] shrink-0">
+            <div className="w-12 h-12 rounded-full bg-zinc-700 flex items-center justify-center text-brand shrink-0">
               <Truck size={20} />
             </div>
             <div className="flex-1">
@@ -176,7 +181,7 @@ function OrderTrackingContent() {
               <p className="font-bold text-white text-lg leading-tight">{driver.name}</p>
               <p className="font-medium text-zinc-300 text-sm">{driver.phone}</p>
             </div>
-            <a href={`tel:${driver.phone}`} className="w-10 h-10 bg-[#CCFF00] text-black rounded-full flex items-center justify-center active:scale-95 transition-transform shrink-0">
+            <a href={`tel:${driver.phone}`} className="w-10 h-10 bg-brand text-black rounded-full flex items-center justify-center active:scale-95 transition-transform shrink-0">
               <Phone size={16} fill="currentColor" />
             </a>
           </div>
@@ -192,7 +197,7 @@ function OrderTrackingContent() {
                  initial={{ width: 0 }}
                  animate={{ width: `${(currentStepIndex / 4) * 100}%` }}
                  transition={{ duration: 1.5, delay: 0.5, ease: "easeOut" }}
-                 className="h-full bg-[#CCFF00] rounded-full"
+                 className="h-full bg-brand rounded-full"
                ></motion.div>
             </div>
 
@@ -206,11 +211,11 @@ function OrderTrackingContent() {
                     {/* Node */}
                     <div className={`w-6 h-6 rounded-full flex items-center justify-center border-2 border-zinc-900 ${isCurrent ? 'bg-white shadow-[0_0_15px_rgba(204,255,0,0.8)] scale-125' : isCompleted ? 'bg-white shadow-[0_0_10px_rgba(204,255,0,0.5)]' : 'bg-zinc-700'}`}>
                       {(isCurrent || isCompleted) && (
-                        <div className={`w-2 h-2 rounded-full ${isCurrent ? 'bg-[#CCFF00] w-3 h-3 animate-pulse' : 'bg-[#CCFF00]'}`}></div>
+                        <div className={`w-2 h-2 rounded-full ${isCurrent ? 'bg-brand w-3 h-3 animate-pulse' : 'bg-brand'}`}></div>
                       )}
                     </div>
                     {/* Label */}
-                    <div className={`text-[10px] font-medium text-center w-14 leading-tight ${isCurrent ? 'text-[#CCFF00] font-bold' : isCompleted ? 'text-zinc-300' : 'text-zinc-500'}`}>
+                    <div className={`text-[10px] font-medium text-center w-14 leading-tight ${isCurrent ? 'text-brand font-bold' : isCompleted ? 'text-zinc-300' : 'text-zinc-500'}`}>
                       {getTimelineSubtext(step)}
                     </div>
                   </div>
@@ -224,7 +229,7 @@ function OrderTrackingContent() {
         <button 
           onClick={handleRefresh}
           disabled={isRefreshing}
-          className="w-full flex items-center justify-center gap-2 border border-zinc-600 rounded-full py-4 text-[#CCFF00] font-bold mb-6 hover:bg-zinc-800 active:scale-95 transition-all disabled:opacity-70 disabled:active:scale-100"
+          className="w-full flex items-center justify-center gap-2 border border-zinc-600 rounded-full py-4 text-brand font-bold mb-6 hover:bg-zinc-800 active:scale-95 transition-all disabled:opacity-70 disabled:active:scale-100"
         >
           {isRefreshing ? <Loader2 size={20} className="animate-spin" /> : null}
           {isRefreshing ? "Refreshing..." : "Refresh Tracking Status"}

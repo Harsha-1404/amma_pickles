@@ -1,4 +1,14 @@
 import { supabase } from './supabase';
+import { useTenantStore } from './tenant-store';
+
+function getTenantId(providedId?: string) {
+  if (providedId) return providedId;
+  const storeId = useTenantStore.getState().profile?.id;
+  if (!storeId) {
+    throw new Error("Business ID is required for multi-tenant operations.");
+  }
+  return storeId;
+}
 
 
 export type Product = {
@@ -62,7 +72,7 @@ export type { Promotion } from './promotions';
 export async function fetchProducts() {
   const { data, error } = await supabase
     .from('products')
-    .select('*')
+    .select('*').eq('business_id', getTenantId())
     .order('created_at', { ascending: false });
   
   if (error) throw error;
@@ -72,7 +82,7 @@ export async function fetchProducts() {
 export async function createProduct(productData: Partial<Product>) {
   const { data, error } = await supabase
     .from('products')
-    .insert(productData)
+    .insert({ ...productData, business_id: getTenantId() })
     .select()
     .single();
 
@@ -83,7 +93,7 @@ export async function createProduct(productData: Partial<Product>) {
 export async function updateProduct(productId: string, updates: Partial<Product>) {
   const { data, error } = await supabase
     .from('products')
-    .update(updates)
+    .update(updates).eq('business_id', getTenantId())
     .eq('id', productId)
     .select();
 
@@ -94,7 +104,7 @@ export async function updateProduct(productId: string, updates: Partial<Product>
 export async function deleteProduct(productId: string) {
   const { data, error } = await supabase
     .from('products')
-    .delete()
+    .delete().eq('business_id', getTenantId())
     .eq('id', productId)
     .select();
 
@@ -107,7 +117,7 @@ export async function deleteProduct(productId: string) {
 export async function fetchCustomerOrders(userId: string) {
   const { data, error } = await supabase
     .from('orders')
-    .select('*, order_items(*)')
+    .select('*, order_items(*)').eq('business_id', getTenantId())
     .eq('customer_id', userId)
     .order('created_at', { ascending: false });
 
@@ -118,7 +128,7 @@ export async function fetchCustomerOrders(userId: string) {
 export async function fetchAllOrders() {
   const { data, error } = await supabase
     .from('orders')
-    .select('*, order_items(*), customer:users!orders_customer_id_fkey(name, phone)')
+    .select('*, order_items(*), customer:users!orders_customer_id_fkey(name, phone)').eq('business_id', getTenantId())
     .order('created_at', { ascending: false });
 
   if (error) throw error;
@@ -156,7 +166,7 @@ export async function createOrder(
 
   // 1. Recalculate Subtotal from DB to prevent client spoofing
   const productIds = items.map(i => i.productId);
-  const { data: dbProducts } = await supabase.from('products').select('id, price_250g, price_500g, price_1kg, category').in('id', productIds);
+  const { data: dbProducts } = await supabase.from('products').select('id, price_250g, price_500g, price_1kg, category').eq('business_id', getTenantId()).in('id', productIds);
   const productMap = new Map((dbProducts || []).map(p => [p.id, p]));
 
   let rawSubtotal = 0;
@@ -165,9 +175,14 @@ export async function createOrder(
     if (!dbProduct) throw new Error(`Product not found: ${item.product_name}`);
     
     // Determine expected price based on weight
-    let expectedPrice = dbProduct.price_250g;
-    if (item.weight === '500g') expectedPrice = dbProduct.price_500g;
-    if (item.weight === '1kg') expectedPrice = dbProduct.price_1kg;
+    const p250 = Number(dbProduct.price_250g) || 0;
+    let expectedPrice = p250;
+    if (item.weight === '500g') {
+      expectedPrice = Number(dbProduct.price_500g) > 0 ? Number(dbProduct.price_500g) : Math.round(p250 * 1.9);
+    }
+    if (item.weight === '1kg') {
+      expectedPrice = Number(dbProduct.price_1kg) > 0 ? Number(dbProduct.price_1kg) : Math.round(p250 * 3.6);
+    }
 
     if (item.price !== expectedPrice) {
        console.warn(`Price mismatch for ${item.product_name}. Using DB price.`);
@@ -226,6 +241,7 @@ export async function createOrder(
   const insertPayload = {
        ...orderData,
        id: orderId,
+       business_id: getTenantId(),
        total_amount: finalTotal,
        delivery_fee: deliveryFee,
        discount_amount: finalDiscount,
@@ -262,11 +278,32 @@ export async function createOrder(
 
   if (itemsError) throw itemsError;
 
+  // 6. Record Initial Event
+  const { error: eventError } = await supabase
+    .from('order_events')
+    .insert({
+      order_id: orderId,
+      business_id: getTenantId(),
+      event_type: 'Order Placed',
+      description: 'Customer checked out successfully.'
+    });
+  if (eventError) console.error("Event error:", eventError);
+
   // Note: if order items fail, the reservation will expire in 10 minutes, but we ideally should rollback.
   return order;
 }
 
-export async function updateOrderStatus(orderId: string, status: string, driverId?: string) {
+export async function fetchOrderEvents(orderId: string) {
+  const { data, error } = await supabase
+    .from('order_events')
+    .select('*')
+    .eq('order_id', orderId)
+    .order('created_at', { ascending: true });
+  if (error) throw error;
+  return data;
+}
+
+export async function updateOrderStatus(orderId: string, status: string, driverId?: string, reason?: string) {
   const updateData: any = { status, updated_at: new Date().toISOString() };
   if (driverId !== undefined) {
     updateData.driver_id = driverId;
@@ -274,10 +311,31 @@ export async function updateOrderStatus(orderId: string, status: string, driverI
 
   const { error } = await supabase
     .from('orders')
-    .update(updateData)
+    .update(updateData).eq('business_id', getTenantId())
     .eq('id', orderId);
 
   if (error) throw error;
+
+  // Insert corresponding event
+  let eventType = status;
+  let description = `Order status updated to ${status}.`;
+
+  if (status === 'Assigned' && driverId) {
+    eventType = 'Driver Assigned';
+    description = `Driver was assigned to the order.`;
+  } else if (status === 'Cancelled' && reason) {
+    description = `Order cancelled. Reason: ${reason}`;
+  }
+
+  const { error: eventError } = await supabase
+    .from('order_events')
+    .insert({
+      order_id: orderId,
+      business_id: getTenantId(),
+      event_type: eventType,
+      description: description
+    });
+  if (eventError) console.error("Event error:", eventError);
 }
 
 // --- Notifications ---
@@ -285,7 +343,7 @@ export async function updateOrderStatus(orderId: string, status: string, driverI
 export async function createNotification(userId: string, title: string, description: string) {
   const { error } = await supabase
     .from('notifications')
-    .insert({ user_id: userId, title, description });
+    .insert({ user_id: userId, title, description, business_id: getTenantId() });
     
   if (error) throw error;
 }
@@ -293,7 +351,7 @@ export async function createNotification(userId: string, title: string, descript
 export async function markNotificationRead(notificationId: string) {
   const { error } = await supabase
     .from('notifications')
-    .update({ is_read: true })
+    .update({ is_read: true }).eq('business_id', getTenantId())
     .eq('id', notificationId);
     
   if (error) throw error;
@@ -303,10 +361,14 @@ export async function fetchUserNotifications(userId: string) {
   const { data, error } = await supabase
     .from('notifications')
     .select('*')
+    .eq('business_id', getTenantId())
     .eq('user_id', userId)
     .order('created_at', { ascending: false });
 
-  if (error) throw error;
+  if (error) {
+    console.error("fetchUserNotifications DB Error:", error);
+    throw error;
+  }
   return data as Notification[];
 }
 
@@ -377,7 +439,8 @@ export async function getDriverByPhone(phone: string) {
 
 export async function createDriver(data: any) {
   // Generate random email if not provided since it's required by schema
-  const email = data.email || `driver_${Date.now()}@ammapickles.test`;
+  const profile = useTenantStore.getState().profile;
+  const email = data.email || `driver_${Date.now()}@${profile?.slug || "store"}.test`;
   const driverData = {
     ...data,
     email,
@@ -407,7 +470,7 @@ export async function createDriver(data: any) {
 export async function fetchPromotions() {
   const { data, error } = await supabase
     .from('promotions')
-    .select('*')
+    .select('*').eq('business_id', getTenantId())
     .order('created_at', { ascending: false });
   
   if (error) throw error;
@@ -417,7 +480,7 @@ export async function fetchPromotions() {
 export async function createPromotion(promoData: Partial<Promotion>) {
   const { data, error } = await supabase
     .from('promotions')
-    .insert([promoData])
+    .insert([{ ...promoData, business_id: getTenantId() }])
     .select()
     .single();
 
@@ -428,7 +491,7 @@ export async function createPromotion(promoData: Partial<Promotion>) {
 export async function updatePromotion(promoId: string, updates: Partial<Promotion>) {
   const { error } = await supabase
     .from('promotions')
-    .update(updates)
+    .update(updates).eq('business_id', getTenantId())
     .eq('id', promoId);
 
   if (error) throw error;
@@ -438,7 +501,7 @@ export async function deletePromotion(promoId: string) {
   // Soft delete
   const { error } = await supabase
     .from('promotions')
-    .update({ is_archived: true, status: 'Disabled' })
+    .update({ is_archived: true, status: 'Disabled' }).eq('business_id', getTenantId())
     .eq('id', promoId);
 
   if (error) throw error;
@@ -471,9 +534,9 @@ export async function updateFeatureFlag(id: string, is_enabled: boolean) {
 
 export async function getBusinessProfile() {
   const { data, error } = await supabase
-    .from('business_profile')
+    .from('businesses')
     .select('*')
-    .eq('id', 1)
+    .eq('id', getTenantId())
     .single();
 
   if (error) {
@@ -483,11 +546,11 @@ export async function getBusinessProfile() {
   return data;
 }
 
-export async function updateBusinessProfile(payload: { name?: string; support_phone?: string; address?: string; logo_url?: string | null }) {
+export async function updateBusinessProfile(payload: { name?: string; support_phone?: string; address?: string; logo_url?: string | null; theme_color?: string; slug?: string }) {
   const { data, error } = await supabase
-    .from('business_profile')
+    .from('businesses')
     .update({ ...payload, updated_at: new Date().toISOString() })
-    .eq('id', 1)
+    .eq('id', getTenantId())
     .select()
     .single();
 
@@ -502,7 +565,7 @@ export async function updateBusinessProfile(payload: { name?: string; support_ph
 export async function getDriverByAuthId(authId: string) {
   const { data, error } = await supabase
     .from('drivers')
-    .select('*')
+    .select('*').eq('business_id', getTenantId())
     .eq('auth_user_id', authId)
     .single();
   
@@ -513,7 +576,7 @@ export async function getDriverByAuthId(authId: string) {
 export async function createDriverProfile(driverData: any) {
   const { data, error } = await supabase
     .from('drivers')
-    .insert([driverData])
+    .insert([{ ...driverData, business_id: getTenantId() }])
     .select()
     .single();
 
@@ -528,7 +591,7 @@ export async function createDriverProfile(driverData: any) {
 export async function updateDriver(id: string, updates: any) {
   const { data, error } = await supabase
     .from('drivers')
-    .update(updates)
+    .update(updates).eq('business_id', getTenantId())
     .eq('id', id)
     .select()
     .single();
@@ -540,7 +603,7 @@ export async function updateDriver(id: string, updates: any) {
 export async function fetchAllDrivers() {
   const { data, error } = await supabase
     .from('drivers')
-    .select('*')
+    .select('*').eq('business_id', getTenantId())
     .order('joined_at', { ascending: false });
   
   if (error) throw error;

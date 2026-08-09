@@ -1,4 +1,5 @@
 "use client";
+import { useTenantStore } from "@/lib/tenant-store";
 
 import { motion } from "framer-motion";
 import { Phone, Mail, MapPin, Copy, Check } from "lucide-react";
@@ -6,6 +7,7 @@ import { toast } from "sonner";
 import { useState } from "react";
 
 export default function ContactPage() {
+  const tenantProfile = useTenantStore((state) => state.profile);
   const [copiedPhone, setCopiedPhone] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
 
@@ -33,7 +35,7 @@ export default function ContactPage() {
         >
           <h1 className="text-4xl font-black text-zinc-900 tracking-tight mb-4">Get in Touch</h1>
           <p className="text-zinc-600 font-medium text-lg leading-relaxed">
-            Have a question about our pickles or a bulk order request? We'd love to hear from you.
+            Have a question about our food or a bulk order request? We'd love to hear from you.
           </p>
         </motion.div>
 
@@ -46,7 +48,7 @@ export default function ContactPage() {
             className="grid grid-cols-1 md:grid-cols-2 gap-6"
           >
             <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-zinc-100 flex flex-col items-center text-center">
-              <div className="w-12 h-12 bg-[#CCFF00]/20 text-[#99cc00] rounded-full flex items-center justify-center mb-4">
+              <div className="w-12 h-12 bg-brand/20 text-[#99cc00] rounded-full flex items-center justify-center mb-4">
                 <Phone size={20} />
               </div>
               <h3 className="font-bold text-zinc-900 mb-1">Call Us</h3>
@@ -71,11 +73,11 @@ export default function ContactPage() {
               <h3 className="font-bold text-zinc-900 mb-1">Email Us</h3>
               <p className="text-zinc-500 text-sm font-medium mb-3">We'll reply within 24hrs</p>
               <div className="flex items-center gap-2 mt-1">
-                <a href="mailto:support@ammapickles.com" className="font-black text-lg text-zinc-900 hover:text-blue-500 transition-colors break-all">
-                  hello@ammapickles.com
+                <a href={`mailto:support@${tenantProfile?.slug || "store"}.com`} className="font-black text-lg text-zinc-900 hover:text-blue-500 transition-colors break-all">
+                  hello@{tenantProfile?.slug || "store"}.com
                 </a>
                 <button 
-                  onClick={() => handleCopy('hello@ammapickles.com', 'email')}
+                  onClick={() => handleCopy(`hello@${tenantProfile?.slug || "store"}.com`, 'email')}
                   className="w-8 h-8 flex items-center justify-center bg-zinc-50 hover:bg-zinc-100 text-zinc-400 rounded-full transition-colors active:scale-95 shrink-0"
                 >
                   {copiedEmail ? <Check size={14} className="text-green-500" /> : <Copy size={14} />}
@@ -91,7 +93,7 @@ export default function ContactPage() {
             className="bg-zinc-900 rounded-[2rem] p-8 shadow-xl text-white"
           >
             <div className="flex items-center gap-4 mb-6">
-              <div className="w-12 h-12 bg-zinc-800 text-[#CCFF00] rounded-2xl flex items-center justify-center">
+              <div className="w-12 h-12 bg-zinc-800 text-brand rounded-2xl flex items-center justify-center">
                 <MapPin size={24} />
               </div>
               <div>

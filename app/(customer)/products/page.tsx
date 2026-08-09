@@ -1,8 +1,10 @@
 "use client";
+import { useTenantStore } from "@/lib/tenant-store";
 
 import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, Plus, User, Bell, ShoppingBag, Home } from "lucide-react";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Search, Plus, User, Bell, ShoppingBag, Home, PackageOpen } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { useCartStore } from "@/lib/store";
@@ -10,9 +12,10 @@ import { useLiveProducts } from "@/hooks/useRealtime";
 import { toast } from "sonner";
 import { usePathname } from "next/navigation";
 
-const categories = ["All", "Veg Pickles", "Non-Veg Pickles"];
+const categories = ["All", "Mains", "Sides", "Beverages"];
 
 export default function CatalogView() {
+  const tenantProfile = useTenantStore((state) => state.profile);
   const [activeCategory, setActiveCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -24,23 +27,23 @@ export default function CatalogView() {
 
   const { products, loading } = useLiveProducts();
 
-  const filteredPickles = products.filter((p) => {
+  const filteredProducts = products.filter((p) => {
     const matchesCategory = activeCategory === "All" || p.category === activeCategory;
     const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesCategory && matchesSearch;
   });
 
-  const handleAddToCart = (e: React.MouseEvent, pickle: any) => {
+  const handleAddToCart = (e: React.MouseEvent, product: any) => {
     e.preventDefault(); 
     addItem({
-      productId: pickle.id,
-      name: pickle.name,
-      image: pickle.images?.[0] || "",
+      productId: product.id,
+      name: product.name,
+      image: product.images?.[0] || "",
       weight: "250g",
-      price: pickle.price_250g,
+      price: product.price_250g,
       quantity: 1,
     });
-    toast.success(`${pickle.name} added to cart!`);
+    toast.success(`${product.name} added to cart!`);
   };
 
   return (
@@ -57,7 +60,7 @@ export default function CatalogView() {
           <input 
             ref={searchInputRef}
             type="text" 
-            placeholder="Search pickles..." 
+            placeholder="Search menu..." 
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="bg-transparent border-none outline-none w-full text-zinc-800 placeholder:text-zinc-400 font-medium"
@@ -72,11 +75,11 @@ export default function CatalogView() {
             A
           </div>
           <div>
-            <h2 className="text-sm font-bold leading-tight">Amma Pickles</h2>
+            <h2 className="text-sm font-bold leading-tight">{tenantProfile?.name || "Store"}</h2>
             <p className="text-[10px] text-zinc-500">Vijayawada | Open 9AM - 9PM</p>
           </div>
         </div>
-        <button className="text-sm text-green-600 font-semibold hover:text-green-700 transition-colors">Show All</button>
+        <button className="text-sm text-green-600 font-semibold hover:text-green-700 transition-colors transition-all active:scale-95">Show All</button>
       </div>
 
       {/* Category filter tabs */}
@@ -98,45 +101,52 @@ export default function CatalogView() {
 
       {/* Responsive Grid Display */}
       <div className="px-6 mb-8 max-w-7xl mx-auto">
-        <h3 className="text-lg font-bold mb-4">Pickles for you</h3>
+        <h3 className="text-lg font-bold mb-4">Menu for you</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {loading && (
-            <div className="col-span-full flex justify-center py-12">
-              <div className="w-10 h-10 border-4 border-orange-500 border-t-transparent rounded-full animate-spin"></div>
+            <div className="col-span-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 w-full max-w-7xl">
+              {[...Array(8)].map((_, i) => (
+                <div key={i} className="bg-white rounded-3xl p-4 shadow-sm border border-zinc-100 flex flex-col h-full">
+                  <div className="animate-pulse bg-zinc-200/80 rounded-2xl w-full aspect-square mb-4"></div>
+                  <div className="animate-pulse bg-zinc-200/80 h-5 w-3/4 rounded mb-2"></div>
+                  <div className="animate-pulse bg-zinc-200/80 h-4 w-1/2 rounded mb-4"></div>
+                  <div className="animate-pulse bg-zinc-200/80 h-10 w-full rounded-xl mt-auto"></div>
+                </div>
+              ))}
             </div>
           )}
           <AnimatePresence mode="popLayout">
-            {!loading && filteredPickles.length === 0 && (
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-zinc-500 py-8 col-span-full text-center">
-                No pickles found matching your search.
+            {!loading && filteredProducts.length === 0 && (
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="col-span-full">
+                <EmptyState icon={PackageOpen} title="No products found" description="We couldn't find any products matching your search criteria. Try a different term." />
               </motion.div>
             )}
-            {filteredPickles.map((pickle, index) => (
+            {filteredProducts.map((product, index) => (
               <motion.div
                 layout
                 initial={{ opacity: 0, scale: 0.8, y: 20 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.8 }}
                 transition={{ delay: index * 0.05, type: "spring", stiffness: 300, damping: 25 }}
-                key={pickle.id}
+                key={product.id}
                 className="group w-full"
               >
-                <Link href={`/pickles/detail?id=${pickle.id}`} className="block h-full outline-none">
-                  <div className={`bg-stone-50 rounded-[2.5rem] p-5 relative h-full min-h-[240px] flex flex-col shadow-sm cursor-pointer group-hover:shadow-lg transition-shadow overflow-hidden ${!pickle.is_active ? 'opacity-70' : ''}`}>
+                <Link href={`/products/detail?id=${product.id}`} className="block h-full outline-none">
+                  <div className={`bg-stone-50 rounded-[2.5rem] p-5 relative h-full min-h-[240px] flex flex-col shadow-sm cursor-pointer group-hover:shadow-lg transition-shadow overflow-hidden ${!product.is_active ? 'opacity-70' : ''}`}>
                     
-                    <h4 className="text-lg font-bold leading-tight mt-2 z-10 w-[80%]">{pickle.name}</h4>
+                    <h4 className="text-lg font-bold leading-tight mt-2 z-10 w-[80%]">{product.name}</h4>
                     
                     <div className="mt-1 text-xs text-zinc-500 z-10">
                       <div>About 250g</div>
-                      <div>₹{pickle.price_250g}</div>
+                      <div>₹{product.price_250g}</div>
                     </div>
 
                     {/* Image taking up bottom half */}
                     <div className="absolute bottom-0 right-0 left-0 h-[140px]">
-                       {pickle.images && pickle.images.length > 0 && (
+                       {product.images && product.images.length > 0 && (
                          <Image 
-                           src={pickle.images[0]} 
-                           alt={pickle.name} 
+                           src={product.images[0]} 
+                           alt={product.name} 
                            fill 
                            className="object-cover mix-blend-multiply group-hover:scale-105 opacity-0 transition-all duration-500" 
                            onLoad={(e) => e.currentTarget.classList.remove('opacity-0')}
@@ -148,10 +158,10 @@ export default function CatalogView() {
 
                     {/* Badge */}
                     <div className="absolute top-4 right-4 bg-white/80 backdrop-blur-md px-2 py-1 rounded-lg text-[10px] font-bold text-orange-600 z-10">
-                      {pickle.category}
+                      {product.category}
                     </div>
 
-                    {!pickle.is_active && (
+                    {!product.is_active && (
                       <div className="absolute inset-0 bg-white/40 backdrop-blur-[1px] z-10 flex items-center justify-center">
                         <span className="bg-red-500 text-white font-bold px-3 py-1 rounded-lg text-sm rotate-12">OUT OF STOCK</span>
                       </div>
@@ -160,9 +170,9 @@ export default function CatalogView() {
                     {/* + Action Button */}
                     <motion.button 
                       whileTap={{ scale: 0.9 }}
-                      disabled={!pickle.is_active}
+                      disabled={!product.is_active}
                       className="absolute bottom-4 right-4 w-10 h-10 bg-[#FF5A00] disabled:bg-zinc-300 text-white rounded-2xl flex items-center justify-center z-20 shadow-lg hover:shadow-xl hover:scale-110 transition-all"
-                      onClick={(e) => handleAddToCart(e, pickle)}
+                      onClick={(e) => handleAddToCart(e, product)}
                     >
                       <Plus size={20} strokeWidth={3} />
                     </motion.button>
@@ -176,9 +186,9 @@ export default function CatalogView() {
 
       {/* Floating Bottom Navigation */}
       <div className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-white/95 backdrop-blur-md rounded-full shadow-[0_8px_30px_rgb(0,0,0,0.12)] px-8 py-4 flex items-center justify-between w-[80%] max-w-[340px] z-50">
-         <Link href="/pickles" className={`flex flex-col items-center justify-center transition-all active:scale-95 ${pathname === '/pickles' ? 'text-black' : 'text-zinc-400 hover:text-zinc-600'}`}>
-           <div className={`w-12 h-12 rounded-full flex items-center justify-center ${pathname === '/pickles' ? 'bg-black text-white' : 'bg-transparent'}`}>
-             <Home size={22} strokeWidth={pathname === '/pickles' ? 2.5 : 2} />
+         <Link href="/products" className={`flex flex-col items-center justify-center transition-all active:scale-95 ${pathname === '/products' ? 'text-black' : 'text-zinc-400 hover:text-zinc-600'}`}>
+           <div className={`w-12 h-12 rounded-full flex items-center justify-center ${pathname === '/products' ? 'bg-black text-white' : 'bg-transparent'}`}>
+             <Home size={22} strokeWidth={pathname === '/products' ? 2.5 : 2} />
            </div>
          </Link>
 
@@ -190,7 +200,7 @@ export default function CatalogView() {
              <motion.div 
                initial={{ scale: 0 }}
                animate={{ scale: 1 }}
-               className="absolute top-0 right-0 w-5 h-5 bg-[#CCFF00] text-black text-[10px] font-bold rounded-full flex items-center justify-center border-2 border-white shadow-sm"
+               className="absolute top-0 right-0 w-5 h-5 bg-brand text-black text-[10px] font-bold rounded-full flex items-center justify-center border-2 border-white shadow-sm"
              >
                {totalItems}
              </motion.div>

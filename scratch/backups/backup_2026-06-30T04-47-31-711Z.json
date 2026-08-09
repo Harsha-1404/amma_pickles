@@ -1,0 +1,409 @@
+{
+  "users": [
+    {
+      "id": "00000000-0000-0000-0000-000000000000",
+      "auth_user_id": null,
+      "email": "test_insert@example.com",
+      "role": "customer",
+      "name": null,
+      "phone": null,
+      "address": null,
+      "latitude": null,
+      "longitude": null,
+      "driver_code": null,
+      "vehicle_type": null,
+      "vehicle_number": null,
+      "total_earnings": 0,
+      "paid_earnings": 0,
+      "is_active": true,
+      "segment": "new_user",
+      "created_at": "2026-06-27T10:00:31.847141+00:00",
+      "profile_completed": false
+    },
+    {
+      "id": "d995c826-0f2b-4221-96d8-488e248b71a3",
+      "auth_user_id": null,
+      "email": "harshavardhan955344@gmail.com",
+      "role": "customer",
+      "name": "Harsha vardhan B",
+      "phone": "3558885",
+      "address": "{\"houseNo\":\"\",\"street\":\"Ongole - Kothapatnam Road\",\"locality\":\"Koppolu (R)\",\"city\":\"Ongole\",\"district\":\"Prakasam\",\"state\":\"Andhra Pradesh\",\"pincode\":\"523001\"}",
+      "latitude": 15.4870282,
+      "longitude": 80.0874834,
+      "driver_code": null,
+      "vehicle_type": null,
+      "vehicle_number": null,
+      "total_earnings": 0,
+      "paid_earnings": 0,
+      "is_active": true,
+      "segment": "new_user",
+      "created_at": "2026-06-27T10:47:53.75118+00:00",
+      "profile_completed": true
+    },
+    {
+      "id": "655224f2-41f2-46cf-8361-d6883fc9ce31",
+      "auth_user_id": null,
+      "email": "data9515@gmail.com",
+      "role": "customer",
+      "name": "harsha Vardhan",
+      "phone": "6361345524",
+      "address": "{\"houseNo\":\"\",\"street\":\"Ongole - Kothapatnam Road\",\"locality\":\"Koppolu (R)\",\"city\":\"Ongole\",\"district\":\"Prakasam\",\"state\":\"Andhra Pradesh\",\"pincode\":\"523001\"}",
+      "latitude": 15.4870265,
+      "longitude": 80.0874891,
+      "driver_code": null,
+      "vehicle_type": null,
+      "vehicle_number": null,
+      "total_earnings": 0,
+      "paid_earnings": 0,
+      "is_active": true,
+      "segment": "new_user",
+      "created_at": "2026-06-27T10:01:38.8986+00:00",
+      "profile_completed": true
+    }
+  ],
+  "drivers": [
+    {
+      "id": "a43dac89-7164-48cc-9b37-36a3387ba0c6",
+      "auth_user_id": null,
+      "driver_code": "DRV-4264",
+      "email": "636134524@driver.ammapickles.com",
+      "name": "Harsha ",
+      "phone": "636134524",
+      "vehicle_type": "Auto",
+      "vehicle_number": "Ap12 dg34",
+      "photo_url": null,
+      "latitude": null,
+      "longitude": null,
+      "online_status": "Offline",
+      "approval_status": "Approved",
+      "joined_at": "2026-06-27T17:47:26.9548+00:00",
+      "completed_orders": 0,
+      "cancelled_orders": 0,
+      "pending_earnings": 0,
+      "paid_earnings": 0,
+      "total_earnings": 0,
+      "last_active": "2026-06-27T17:47:26.9548+00:00"
+    },
+    {
+      "id": "aee92b87-668b-4da6-a405-d65b21f899a5",
+      "auth_user_id": null,
+      "driver_code": "DRV-9439",
+      "email": "63123344555@driver.ammapickles.com",
+      "name": "harsha",
+      "phone": "63123344555",
+      "vehicle_type": "Auto",
+      "vehicle_number": "ap5654",
+      "photo_url": null,
+      "latitude": null,
+      "longitude": null,
+      "online_status": "Offline",
+      "approval_status": "Approved",
+      "joined_at": "2026-06-27T11:29:00.401448+00:00",
+      "completed_orders": 0,
+      "cancelled_orders": 0,
+      "pending_earnings": 0,
+      "paid_earnings": 0,
+      "total_earnings": 0,
+      "last_active": "2026-06-27T11:29:00.401448+00:00"
+    },
+    {
+      "id": "b8d8132c-781b-4ace-972f-e73bf6208ac7",
+      "auth_user_id": null,
+      "driver_code": "DRV-7704",
+      "email": "6361345524@driver.ammapickles.com",
+      "name": "harsha",
+      "phone": "6361345524",
+      "vehicle_type": "Auto",
+      "vehicle_number": "ap 12 ab 43",
+      "photo_url": null,
+      "latitude": null,
+      "longitude": null,
+      "online_status": "Online",
+      "approval_status": "Approved",
+      "joined_at": "2026-06-27T11:28:09.216684+00:00",
+      "completed_orders": 0,
+      "cancelled_orders": 0,
+      "pending_earnings": 0,
+      "paid_earnings": 0,
+      "total_earnings": 0,
+      "last_active": "2026-06-27T11:28:09.216684+00:00"
+    }
+  ],
+  "products": [
+    {
+      "id": "0f1d9607-9238-4f73-ace5-6460c7017ddf",
+      "name": "Mango Pickle",
+      "category": "Veg Pickles",
+      "price_250g": 150,
+      "price_500g": 290,
+      "price_1kg": 550,
+      "stock": 120,
+      "images": [
+        "https://images.unsplash.com/photo-1596541571241-115f5e554907?w=500&auto=format&fit=crop&q=60"
+      ],
+      "description": "Authentic Andhra style raw mango pickle.",
+      "is_active": true,
+      "created_at": "2026-06-27T09:07:56.304054+00:00"
+    },
+    {
+      "id": "2e922ee3-44eb-4ae4-b83e-5358c703e465",
+      "name": "Mutton Pickle",
+      "category": "Non-Veg Pickles",
+      "price_250g": 450,
+      "price_500g": 850,
+      "price_1kg": 1600,
+      "stock": 45,
+      "images": [
+        "https://images.unsplash.com/photo-1627308595229-7830f5c9203e?w=500&auto=format&fit=crop&q=60"
+      ],
+      "description": "Tender boneless mutton chunks marinated in spicy masala.",
+      "is_active": true,
+      "created_at": "2026-06-27T09:07:56.304054+00:00"
+    },
+    {
+      "id": "437efcff-906c-4452-bca7-b7a0f1f3908e",
+      "name": "ck pickle",
+      "category": "Non-Veg Pickles",
+      "price_250g": 250,
+      "price_500g": 0,
+      "price_1kg": 0,
+      "stock": 0,
+      "images": [],
+      "description": "",
+      "is_active": true,
+      "created_at": "2026-06-27T10:56:55.580868+00:00"
+    }
+  ],
+  "feature_flags": [
+    {
+      "id": "8448dc22-b653-4b00-83d2-b44b9977ba1a",
+      "feature_name": "enable_loyalty",
+      "is_enabled": false,
+      "created_at": "2026-06-27T09:07:56.304054+00:00"
+    },
+    {
+      "id": "335d241c-079b-4b21-a9ac-2fbb38901a53",
+      "feature_name": "enable_referrals",
+      "is_enabled": false,
+      "created_at": "2026-06-27T09:07:56.304054+00:00"
+    },
+    {
+      "id": "7714f7f1-ab5f-4f98-9a53-cad1a0f7b3c5",
+      "feature_name": "enable_promotions",
+      "is_enabled": true,
+      "created_at": "2026-06-27T09:07:56.304054+00:00"
+    }
+  ],
+  "campaigns": [],
+  "promotions": [
+    {
+      "id": "fabb61db-88fb-420a-bd41-d87731a1343c",
+      "code": "SUMERR@50",
+      "campaign_id": null,
+      "priority": 0,
+      "discount_amount": 10,
+      "discount_type": "percentage",
+      "min_order": 0,
+      "max_discount": 100,
+      "usage_limit": null,
+      "used_count": 0,
+      "per_customer_limit": 1,
+      "start_date": "2026-06-28T15:50:00+00:00",
+      "expiry_date": "2026-06-28T16:00:00+00:00",
+      "status": "Active",
+      "is_archived": false,
+      "is_hidden": false,
+      "restore_on_cancel": false,
+      "time_config": {},
+      "location_config": {
+        "cities": []
+      },
+      "payment_config": {
+        "methods": []
+      },
+      "segment_config": "all",
+      "bogo_config": {},
+      "scope": "specific_products",
+      "applicable_product_ids": [
+        "437efcff-906c-4452-bca7-b7a0f1f3908e"
+      ],
+      "applicable_categories": [],
+      "assigned_customer_ids": [],
+      "is_first_order_only": false,
+      "created_at": "2026-06-28T15:50:33.03161+00:00"
+    }
+  ],
+  "orders": [
+    {
+      "id": "40935e15-289f-4915-ad54-8b799b774eda",
+      "customer_id": "655224f2-41f2-46cf-8361-d6883fc9ce31",
+      "total_amount": 290,
+      "delivery_fee": 40,
+      "discount_amount": 0,
+      "promotion_id": null,
+      "coupon_code": null,
+      "payment_method": "Razorpay (Cards/UPI)",
+      "payment_status": "Paid",
+      "transaction_id": "pay_1782635833129_hsbxu3yj",
+      "status": "Cancelled",
+      "delivery_address": "{\"houseNo\":\"\",\"street\":\"Ongole - Kothapatnam Road\",\"locality\":\"Koppolu (R)\",\"city\":\"Ongole\",\"district\":\"Prakasam\",\"state\":\"Andhra Pradesh\",\"pincode\":\"523001\"}",
+      "latitude": 15.4870265,
+      "longitude": 80.0874891,
+      "driver_id": null,
+      "created_at": "2026-06-28T08:37:14.583105+00:00",
+      "updated_at": "2026-06-28T08:38:48.677+00:00"
+    },
+    {
+      "id": "1d50bf58-5ed8-4a4e-9302-0d06b576d239",
+      "customer_id": "655224f2-41f2-46cf-8361-d6883fc9ce31",
+      "total_amount": 290,
+      "delivery_fee": 40,
+      "discount_amount": 0,
+      "promotion_id": null,
+      "coupon_code": null,
+      "payment_method": "Razorpay (Cards/UPI)",
+      "payment_status": "Paid",
+      "transaction_id": "pay_1782766313454_nfp8u2be",
+      "status": "Picked Up",
+      "delivery_address": "{\"houseNo\":\"\",\"street\":\"Ongole - Kothapatnam Road\",\"locality\":\"Koppolu (R)\",\"city\":\"Ongole\",\"district\":\"Prakasam\",\"state\":\"Andhra Pradesh\",\"pincode\":\"523001\"}",
+      "latitude": 15.4870265,
+      "longitude": 80.0874891,
+      "driver_id": "b8d8132c-781b-4ace-972f-e73bf6208ac7",
+      "created_at": "2026-06-29T20:51:54.06305+00:00",
+      "updated_at": "2026-06-29T20:53:58.587+00:00"
+    },
+    {
+      "id": "76f38a48-78fa-4b17-a9ae-43cf182a83fb",
+      "customer_id": "655224f2-41f2-46cf-8361-d6883fc9ce31",
+      "total_amount": 890,
+      "delivery_fee": 40,
+      "discount_amount": 0,
+      "promotion_id": null,
+      "coupon_code": null,
+      "payment_method": "Razorpay (Cards/UPI)",
+      "payment_status": "Paid",
+      "transaction_id": "pay_1782668084971_36e4hafa",
+      "status": "Delivered",
+      "delivery_address": "{\"houseNo\":\"\",\"street\":\"Ongole - Kothapatnam Road\",\"locality\":\"Koppolu (R)\",\"city\":\"Ongole\",\"district\":\"Prakasam\",\"state\":\"Andhra Pradesh\",\"pincode\":\"523001\"}",
+      "latitude": 15.4870265,
+      "longitude": 80.0874891,
+      "driver_id": "b8d8132c-781b-4ace-972f-e73bf6208ac7",
+      "created_at": "2026-06-28T17:34:45.42469+00:00",
+      "updated_at": "2026-06-28T17:38:19.529+00:00"
+    },
+    {
+      "id": "fe08e2f9-a443-4566-bde2-766b01ef8d52",
+      "customer_id": "655224f2-41f2-46cf-8361-d6883fc9ce31",
+      "total_amount": 890,
+      "delivery_fee": 40,
+      "discount_amount": 0,
+      "promotion_id": null,
+      "coupon_code": null,
+      "payment_method": "Razorpay (Cards/UPI)",
+      "payment_status": "Paid",
+      "transaction_id": "pay_1782640918868_psmhp2ky",
+      "status": "Delivered",
+      "delivery_address": "{\"houseNo\":\"\",\"street\":\"Ongole - Kothapatnam Road\",\"locality\":\"Koppolu (R)\",\"city\":\"Ongole\",\"district\":\"Prakasam\",\"state\":\"Andhra Pradesh\",\"pincode\":\"523001\"}",
+      "latitude": 15.4870265,
+      "longitude": 80.0874891,
+      "driver_id": "b8d8132c-781b-4ace-972f-e73bf6208ac7",
+      "created_at": "2026-06-28T10:02:00.130445+00:00",
+      "updated_at": "2026-06-29T16:02:02.279+00:00"
+    }
+  ],
+  "order_items": [
+    {
+      "id": "59560e87-87a6-4a8e-9407-9d0269a39046",
+      "order_id": "40935e15-289f-4915-ad54-8b799b774eda",
+      "product_id": "437efcff-906c-4452-bca7-b7a0f1f3908e",
+      "product_name": "ck pickle",
+      "weight": "250g",
+      "quantity": 1,
+      "price": 250,
+      "created_at": "2026-06-28T08:37:14.870724+00:00"
+    },
+    {
+      "id": "105190d4-27d1-4dbf-b418-4605e618cc4b",
+      "order_id": "fe08e2f9-a443-4566-bde2-766b01ef8d52",
+      "product_id": "437efcff-906c-4452-bca7-b7a0f1f3908e",
+      "product_name": "ck pickle",
+      "weight": "250g",
+      "quantity": 1,
+      "price": 250,
+      "created_at": "2026-06-28T10:02:00.357743+00:00"
+    },
+    {
+      "id": "1dd21fee-396a-42ff-ac18-79c5dfeaaafd",
+      "order_id": "fe08e2f9-a443-4566-bde2-766b01ef8d52",
+      "product_id": "0f1d9607-9238-4f73-ace5-6460c7017ddf",
+      "product_name": "Mango Pickle",
+      "weight": "250g",
+      "quantity": 1,
+      "price": 150,
+      "created_at": "2026-06-28T10:02:00.357743+00:00"
+    },
+    {
+      "id": "fcd44ef4-ca6d-4860-96ab-39f553356bd2",
+      "order_id": "fe08e2f9-a443-4566-bde2-766b01ef8d52",
+      "product_id": "2e922ee3-44eb-4ae4-b83e-5358c703e465",
+      "product_name": "Mutton Pickle",
+      "weight": "250g",
+      "quantity": 1,
+      "price": 450,
+      "created_at": "2026-06-28T10:02:00.357743+00:00"
+    },
+    {
+      "id": "214c2a18-065a-4f15-819f-a7786c459396",
+      "order_id": "76f38a48-78fa-4b17-a9ae-43cf182a83fb",
+      "product_id": "437efcff-906c-4452-bca7-b7a0f1f3908e",
+      "product_name": "ck pickle",
+      "weight": "250g",
+      "quantity": 1,
+      "price": 250,
+      "created_at": "2026-06-28T17:34:45.790278+00:00"
+    },
+    {
+      "id": "8b3d9ea4-8551-45ec-a341-100f7df8f0f4",
+      "order_id": "76f38a48-78fa-4b17-a9ae-43cf182a83fb",
+      "product_id": "0f1d9607-9238-4f73-ace5-6460c7017ddf",
+      "product_name": "Mango Pickle",
+      "weight": "250g",
+      "quantity": 1,
+      "price": 150,
+      "created_at": "2026-06-28T17:34:45.790278+00:00"
+    },
+    {
+      "id": "adf379ce-d53f-4566-a47e-05b06e451987",
+      "order_id": "76f38a48-78fa-4b17-a9ae-43cf182a83fb",
+      "product_id": "2e922ee3-44eb-4ae4-b83e-5358c703e465",
+      "product_name": "Mutton Pickle",
+      "weight": "250g",
+      "quantity": 1,
+      "price": 450,
+      "created_at": "2026-06-28T17:34:45.790278+00:00"
+    },
+    {
+      "id": "a1497705-02fd-4c81-a0c8-842a918484ca",
+      "order_id": "1d50bf58-5ed8-4a4e-9302-0d06b576d239",
+      "product_id": "437efcff-906c-4452-bca7-b7a0f1f3908e",
+      "product_name": "ck pickle",
+      "weight": "250g",
+      "quantity": 1,
+      "price": 250,
+      "created_at": "2026-06-29T20:51:54.344358+00:00"
+    }
+  ],
+  "promotion_reservations": [],
+  "notifications": [],
+  "audit_logs": [],
+  "business_profile": [
+    {
+      "id": 1,
+      "name": "Amma Pickles",
+      "support_phone": "",
+      "address": "",
+      "logo_url": null,
+      "updated_at": "2026-06-27T13:36:35.079663+00:00"
+    }
+  ]
+}

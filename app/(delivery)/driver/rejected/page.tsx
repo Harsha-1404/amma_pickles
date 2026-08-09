@@ -1,5 +1,4 @@
 "use client";
-
 import { motion } from "framer-motion";
 import { XCircle, LogOut, PhoneCall } from "lucide-react";
 import { useAuthStore } from "@/lib/auth-store";
@@ -61,7 +60,7 @@ export default function DriverRejectedPage() {
           
           <button 
             onClick={handleLogout}
-            className="w-full h-14 bg-red-500/20 hover:bg-red-500/30 text-red-500 font-bold rounded-2xl transition-colors flex items-center justify-center gap-2"
+            className="w-full h-14 bg-red-500/20 hover:bg-red-500/30 text-red-500 font-bold rounded-2xl transition-colors flex items-center justify-center gap-2 transition-all active:scale-95"
           >
             <LogOut size={20} />
             Logout

@@ -1,5 +1,4 @@
 "use client";
-
 import { useState } from "react";
 import { Search, MapPin, Phone, Calendar, Bike, Banknote, Edit, CheckCircle2, XCircle, Power, ShieldCheck, Map, Clock } from "lucide-react";
 import { useLiveDrivers, useLiveOrders } from "@/hooks/useRealtime";
@@ -63,7 +62,7 @@ export default function AdminDrivers() {
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-8">
         <div>
           <h1 className="text-2xl md:text-3xl font-black text-zinc-900 flex items-center gap-2">
-            <Bike size={28} className="text-[#CCFF00]" />
+            <Bike size={28} className="text-brand" />
             Driver Management
           </h1>
           <p className="text-zinc-500 font-medium mt-1">Approve and manage delivery partners across the platform.</p>
@@ -79,7 +78,7 @@ export default function AdminDrivers() {
             placeholder="Search by Name, Code, or Phone..." 
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-zinc-50 border border-zinc-200 rounded-xl py-2.5 pl-11 pr-4 text-sm font-medium outline-none focus:border-[#CCFF00] transition-colors"
+            className="w-full bg-zinc-50 border border-zinc-200 rounded-xl py-2.5 pl-11 pr-4 text-sm font-medium outline-none focus:border-brand transition-colors"
           />
         </div>
         <div className="flex gap-2 overflow-x-auto w-full md:w-auto pb-1 md:pb-0">
@@ -87,7 +86,7 @@ export default function AdminDrivers() {
             <button
               key={status}
               onClick={() => setFilterStatus(status)}
-              className={`px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-colors ${filterStatus === status ? 'bg-zinc-900 text-[#CCFF00]' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'}`}
+              className={`px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-colors ${filterStatus === status ? 'bg-zinc-900 text-brand' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'}`}
             >
               {status}
             </button>
@@ -121,7 +120,7 @@ export default function AdminDrivers() {
                 {/* Status Indicator */}
                 <div className="absolute top-0 right-0 px-4 py-3 flex gap-2">
                   <div className={`px-2 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 border ${
-                    driver.online_status === 'Online' ? 'bg-[#CCFF00]/10 text-green-700 border-[#CCFF00]' : 'bg-zinc-100 text-zinc-500 border-zinc-200'
+                    driver.online_status === 'Online' ? 'bg-brand/10 text-green-700 border-brand' : 'bg-zinc-100 text-zinc-500 border-zinc-200'
                   }`}>
                     <Power size={10} />
                     {driver.online_status}
@@ -136,7 +135,7 @@ export default function AdminDrivers() {
                   <div>
                     <h3 className="font-black text-xl text-zinc-900 leading-tight">{driver.name}</h3>
                     <div className="flex items-center gap-2 mt-1">
-                      <span className="bg-zinc-900 text-[#CCFF00] font-bold px-2 py-0.5 rounded text-xs">{driver.driver_code}</span>
+                      <span className="bg-zinc-900 text-brand font-bold px-2 py-0.5 rounded text-xs">{driver.driver_code}</span>
                       <span className="text-zinc-500 text-sm font-medium">{driver.phone}</span>
                     </div>
                   </div>

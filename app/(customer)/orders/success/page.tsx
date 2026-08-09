@@ -1,5 +1,4 @@
 "use client";
-
 import { motion } from "framer-motion";
 import { CheckCircle2, ChevronRight, ShoppingBag, MapPin } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -53,7 +52,13 @@ function OrderSuccessContent() {
   if (loading) {
     return (
       <div className="min-h-screen bg-[#F2F1E8] flex flex-col items-center justify-center font-sans p-6">
-        <div className="w-10 h-10 border-4 border-orange-500 border-t-transparent rounded-full animate-spin"></div>
+        
+      <div className="w-full max-w-2xl mx-auto flex flex-col gap-4 mt-8">
+        <div className="animate-pulse bg-zinc-200/80 h-32 w-full rounded-2xl"></div>
+        <div className="animate-pulse bg-zinc-200/80 h-16 w-full rounded-2xl"></div>
+        <div className="animate-pulse bg-zinc-200/80 h-64 w-full rounded-2xl"></div>
+      </div>
+
       </div>
     );
   }
@@ -64,7 +69,7 @@ function OrderSuccessContent() {
     return (
       <div className="min-h-screen bg-[#F2F1E8] flex flex-col items-center justify-center font-sans p-6">
         <h2 className="text-2xl font-black text-zinc-900 mb-2">Order Not Found</h2>
-        <button onClick={() => router.replace("/pickles")} className="px-6 py-3 bg-zinc-900 text-white rounded-xl font-bold mt-4">
+        <button onClick={() => router.replace("/products")} className="px-6 py-3 bg-zinc-900 text-white rounded-xl font-bold mt-4">
           Return Home
         </button>
       </div>
@@ -76,7 +81,7 @@ function OrderSuccessContent() {
       
       {/* Background Confetti / Decor */}
       <div className="absolute inset-0 pointer-events-none opacity-50 flex items-center justify-center">
-        <div className="w-[500px] h-[500px] rounded-full bg-[#CCFF00] blur-[150px] mix-blend-multiply opacity-20"></div>
+        <div className="w-[500px] h-[500px] rounded-full bg-brand blur-[150px] mix-blend-multiply opacity-20"></div>
       </div>
 
       <motion.div 
@@ -96,7 +101,7 @@ function OrderSuccessContent() {
 
         <h1 className="text-3xl font-black text-zinc-900 mb-2 tracking-tight">Order Placed!</h1>
         <p className="text-zinc-500 font-medium mb-6">
-          Thank you for choosing Amma Pickles. Your order is being processed.
+          Thank you for your order. It is now being processed.
         </p>
 
         <div className="bg-zinc-50 rounded-2xl p-4 text-left mb-8 border border-zinc-100">
@@ -110,7 +115,7 @@ function OrderSuccessContent() {
         <div className="space-y-3">
           <Link 
             href={`/orders/track?id=${order.id}`}
-            className="w-full flex items-center justify-between bg-zinc-900 text-[#CCFF00] font-bold py-4 px-6 rounded-2xl hover:bg-zinc-800 active:scale-95 transition-all"
+            className="w-full flex items-center justify-between bg-zinc-900 text-brand font-bold py-4 px-6 rounded-2xl hover:bg-zinc-800 active:scale-95 transition-all"
           >
             <span className="flex items-center gap-2">
               <MapPin size={18} /> Track Order
@@ -119,7 +124,7 @@ function OrderSuccessContent() {
           </Link>
 
           <button 
-            onClick={() => router.replace("/pickles")}
+            onClick={() => router.replace("/products")}
             className="w-full flex items-center justify-between bg-zinc-100 text-zinc-700 font-bold py-4 px-6 rounded-2xl hover:bg-zinc-200 active:scale-95 transition-all"
           >
             <span className="flex items-center gap-2">

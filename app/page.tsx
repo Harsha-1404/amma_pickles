@@ -1,4 +1,5 @@
 "use client";
+import { useTenantStore } from "@/lib/tenant-store";
 
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence, Variants } from "framer-motion";
@@ -6,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/lib/auth-store";
 
 export default function SplashScreen() {
+  const tenantProfile = useTenantStore((state) => state.profile);
   const router = useRouter();
   const { role, user_id, isOnboarded, _hasHydrated } = useAuthStore();
   const [animationStage, setAnimationStage] = useState<"intro" | "logo" | "exit">("intro");
@@ -38,7 +40,7 @@ export default function SplashScreen() {
         if (!isOnboarded) {
           router.push("/onboarding");
         } else {
-          router.push("/pickles");
+          router.push("/products");
         }
       }
     }, 3500);
@@ -75,7 +77,7 @@ export default function SplashScreen() {
     }
   };
 
-  const ammapickles = "AMMA PICKLES".split("");
+  const appNameChars = (tenantProfile?.name || "STORE").toUpperCase().split("");
 
   return (
     <div className="min-h-screen bg-zinc-900 flex flex-col items-center justify-center font-sans relative overflow-hidden">
@@ -85,7 +87,7 @@ export default function SplashScreen() {
         initial={{ scale: 0, opacity: 0 }}
         animate={animationStage === "logo" ? { scale: 1, opacity: 0.3 } : { scale: 0, opacity: 0 }}
         transition={{ duration: 1.5, ease: "easeOut" }}
-        className="absolute top-1/4 left-1/4 w-96 h-96 bg-[#CCFF00] rounded-full blur-[120px]"
+        className="absolute top-1/4 left-1/4 w-96 h-96 bg-brand rounded-full blur-[120px]"
       />
       <motion.div 
         initial={{ scale: 0, opacity: 0 }}
@@ -108,14 +110,14 @@ export default function SplashScreen() {
               initial={{ scale: 0, rotate: -180 }}
               animate={animationStage === "logo" ? { scale: 1, rotate: -3 } : { scale: 0, rotate: -180 }}
               transition={{ type: "spring", stiffness: 260, damping: 20, delay: 0.1 }}
-              className="w-24 h-24 bg-[#CCFF00] text-zinc-900 rounded-3xl flex items-center justify-center mb-8 shadow-[0_0_50px_rgba(204,255,0,0.4)]"
+              className="w-24 h-24 bg-white text-zinc-900 rounded-3xl flex items-center justify-center mb-8 shadow-[0_0_50px_color-mix(in_srgb,var(--color-brand)_40%,transparent)]"
             >
-              <span className="text-5xl font-black tracking-tighter">A</span>
+              <img src="/logo.png" alt="Logo" className="w-16 h-16 object-contain" />
             </motion.div>
 
             {/* The Brand Name (Letter by Letter) */}
             <div className="flex space-x-1 perspective-1000">
-              {ammapickles.map((char, index) => (
+              {appNameChars.map((char, index) => (
                 <motion.span
                   key={index}
                   variants={letterVariants}
@@ -133,7 +135,7 @@ export default function SplashScreen() {
               transition={{ duration: 0.8, delay: 1.2 }}
               className="mt-6 text-zinc-400 font-bold uppercase tracking-[0.3em] text-xs"
             >
-              Authentic Recipes
+              Fresh & Delicious
             </motion.p>
           </motion.div>
         )}

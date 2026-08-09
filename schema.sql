@@ -212,8 +212,8 @@ CREATE TABLE IF NOT EXISTS public.notifications (
 -- Insert Default Mock Products
 INSERT INTO public.products (name, category, price_250g, price_500g, price_1kg, stock, images, description)
 VALUES 
-('Mango Pickle', 'Veg Pickles', 150, 290, 550, 120, '["https://images.unsplash.com/photo-1596541571241-115f5e554907?w=500&auto=format&fit=crop&q=60"]', 'Authentic Andhra style raw mango pickle.'),
-('Mutton Pickle', 'Non-Veg Pickles', 450, 850, 1600, 45, '["https://images.unsplash.com/photo-1627308595229-7830f5c9203e?w=500&auto=format&fit=crop&q=60"]', 'Tender boneless mutton chunks marinated in spicy masala.')
+('Mango Pickle', 'Mains', 150, 290, 550, 120, '["https://images.unsplash.com/photo-1596541571241-115f5e554907?w=500&auto=format&fit=crop&q=60"]', 'Authentic Andhra style raw mango pickle.'),
+('Mutton Pickle', 'Sides', 450, 850, 1600, 45, '["https://images.unsplash.com/photo-1627308595229-7830f5c9203e?w=500&auto=format&fit=crop&q=60"]', 'Tender boneless mutton chunks marinated in spicy masala.')
 ON CONFLICT DO NOTHING;
 
 -- Insert Default Feature Flags
@@ -308,7 +308,7 @@ CREATE POLICY "Users can update their own notifications" ON public.notifications
 -- Business Profile (Single row for company info)
 CREATE TABLE IF NOT EXISTS business_profile (
   id INT PRIMARY KEY DEFAULT 1,
-  name TEXT NOT NULL DEFAULT 'Amma Pickles',
+  name TEXT NOT NULL DEFAULT 'Food Delivery App',
   support_phone TEXT NOT NULL DEFAULT '+91 9876543210',
   address TEXT NOT NULL DEFAULT '123 Main Street, Vijayawada, Andhra Pradesh, 520001',
   logo_url TEXT,

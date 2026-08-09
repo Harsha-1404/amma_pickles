@@ -1,5 +1,4 @@
 "use client";
-
 import { useState } from "react";
 import { Search, Plus, Bike, Edit2, CheckCircle, XCircle, MoreHorizontal } from "lucide-react";
 import { useLiveDrivers, useLiveOrders } from "@/hooks/useRealtime";
@@ -79,7 +78,7 @@ export default function AdminDelivery() {
               
               <div className="flex justify-between items-start mb-6">
                 <div className="flex items-center gap-4">
-                  <div className={`w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 shadow-sm ${driver.is_active ? 'bg-[#CCFF00] text-black' : 'bg-red-100 text-red-500'}`}>
+                  <div className={`w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 shadow-sm ${driver.is_active ? 'bg-brand text-black' : 'bg-red-100 text-red-500'}`}>
                     <Bike size={24} />
                   </div>
                   <div>
@@ -111,14 +110,14 @@ export default function AdminDelivery() {
                 <Link href="/admin/orders" className="flex-1">
                   <button 
                     disabled={!driver.is_active}
-                    className="w-full bg-blue-50 text-blue-600 font-bold px-4 py-2.5 rounded-xl text-sm hover:bg-blue-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                    className="w-full bg-blue-50 text-blue-600 font-bold px-4 py-2.5 rounded-xl text-sm hover:bg-blue-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors transition-all active:scale-95"
                   >
                     Assign Orders
                   </button>
                 </Link>
 
                 <div className="flex gap-2 shrink-0">
-                  <button title="Edit Driver" className="w-10 h-10 rounded-xl bg-zinc-100 text-zinc-600 flex items-center justify-center hover:bg-zinc-200 transition-colors">
+                  <button title="Edit Driver" className="w-10 h-10 rounded-xl bg-zinc-100 text-zinc-600 flex items-center justify-center hover:bg-zinc-200 transition-colors transition-all active:scale-95">
                     <Edit2 size={16} />
                   </button>
                   <button 

@@ -1,9 +1,8 @@
 "use client";
-
 import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useAuthStore, Role } from "@/lib/auth-store";
-import { useBusinessStore } from "@/lib/business-store";
+import { useTenantStore } from "@/lib/tenant-store";
 
 import { Loader2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
@@ -18,16 +17,19 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
 
   const [isMounted, setIsMounted] = useState(false);
   const [isAuthInitialized, setIsAuthInitialized] = useState(false);
-  const fetchProfile = useBusinessStore((state) => state.fetchProfile);
+  const [initialSessionChecked, setInitialSessionChecked] = useState(false);
+  const tenantProfile = useTenantStore((state) => state.profile);
 
 
   useEffect(() => {
     setIsMounted(true);
-    fetchProfile();
     
     // Check initial session to prevent premature redirects
     supabase.auth.getSession().then(() => {
       setIsAuthInitialized(true);
+      // Mark initial session check as done AFTER a short delay to let
+      // onAuthStateChange fire and process any session from the URL hash
+      setTimeout(() => setInitialSessionChecked(true), 1000);
     });
     
     // Handle App URL Open (Deep Linking) for Capacitor Google Sign In
@@ -101,6 +103,19 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
               activeRole = dbUser.role as Role || 'customer';
             }
 
+            // Ensure mapped to current tenant
+            if (tenantProfile) {
+              const { error: tenantError } = await supabase.from('tenant_users').insert({
+                user_id: user.id,
+                business_id: tenantProfile.id,
+                role: activeRole
+              });
+              
+              if (tenantError && tenantError.code !== '23505') { // ignore duplicate unique violation
+                console.warn("Failed to map user to tenant:", tenantError.message);
+              }
+            }
+
             // Sync with local Zustand store
             login(user.id, email, activeRole, {
               name: dbUser?.name || user.user_metadata?.full_name,
@@ -113,14 +128,29 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
           } catch (error: any) {
             console.error("[Supabase Auth Sync Error]", error?.message || JSON.stringify(error, Object.getOwnPropertyNames(error)));
           }
-        } else if (event === 'SIGNED_OUT' || !session) {
-          // If supabase has no session, but Zustand does, force a logout to keep them in sync.
-          // EXCEPT for drivers, because drivers authenticate via driver_code (no Supabase Auth session).
+        } else if (event === 'SIGNED_OUT') {
+          // Only clear local state on explicit sign-out events.
+          // Don't logout during INITIAL_SESSION with no session — the user might be
+          // a driver (no Supabase session) or tokens might still be loading from the URL hash.
           const state = useAuthStore.getState();
           if (state.user_id && state.role !== 'delivery') {
-            console.log("Supabase session missing/expired, clearing local store.");
+            console.log("Supabase signed out, clearing local store.");
             logout();
           }
+        } else if (!session && event === 'INITIAL_SESSION') {
+          // Initial load with no session: only logout if the initial session check
+          // is fully complete (to avoid race with OAuth hash parsing)
+          setTimeout(() => {
+            supabase.auth.getSession().then(({ data: { session: currentSession } }) => {
+              if (!currentSession) {
+                const state = useAuthStore.getState();
+                if (state.user_id && state.role !== 'delivery') {
+                  console.log("No Supabase session after initial check, clearing local store.");
+                  state.logout();
+                }
+              }
+            });
+          }, 2000);
         }
       }
     );
@@ -137,7 +167,7 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
     // Normalize pathname to strip trailing slash (since trailingSlash: true is used for Capacitor)
     const normalizedPath = pathname.endsWith('/') && pathname !== '/' ? pathname.slice(0, -1) : pathname;
 
-    const isAuthRoute = normalizedPath === "/login" || normalizedPath === "/driver-login" || normalizedPath === "/driver-registration";
+    const isAuthRoute = normalizedPath === "/login" || normalizedPath === "/driver-login" || normalizedPath === "/driver-registration" || normalizedPath === "/auth/callback";
     const isSplashRoute = normalizedPath === "/";
     const isAdminRoute = normalizedPath.startsWith("/admin");
     const isDriverRoute = normalizedPath.startsWith("/driver");
@@ -195,7 +225,7 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
         if (!isOnboardingRoute) router.push("/onboarding");
       } else {
         if (isAdminRoute || isDriverRoute || isAuthRoute || isOnboardingRoute) {
-          router.push("/pickles");
+          router.push("/products");
         }
       }
     }

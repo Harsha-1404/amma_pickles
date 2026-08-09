@@ -1,5 +1,4 @@
 "use client";
-
 import { useState, useRef } from "react";
 import { Search, Plus, Edit2, Trash2, Image as ImageIcon, X } from "lucide-react";
 import { useLiveProducts } from "@/hooks/useRealtime";
@@ -27,7 +26,7 @@ export default function AdminProducts() {
     setEditingProduct(null);
     setFormData({
       name: "",
-      category: "Veg Pickles",
+      category: "Mains",
       price_250g: 0,
       price_500g: 0,
       price_1kg: 0,
@@ -50,16 +49,27 @@ export default function AdminProducts() {
       toast.error("Name and Category are required.");
       return;
     }
+
+    const price250 = Number(formData.price_250g) || 0;
+    const price500 = Number(formData.price_500g) > 0 ? Number(formData.price_500g) : Math.round(price250 * 1.9);
+    const price1kg = Number(formData.price_1kg) > 0 ? Number(formData.price_1kg) : Math.round(price250 * 3.6);
+
+    const payload: Partial<Product> = {
+      ...formData,
+      price_250g: price250,
+      price_500g: price500,
+      price_1kg: price1kg,
+    };
     
     try {
       if (editingProduct) {
-        await updateProduct(editingProduct.id, formData);
+        await updateProduct(editingProduct.id, payload);
         if (setProducts) {
-          setProducts(products.map(p => p.id === editingProduct.id ? { ...p, ...formData } as Product : p));
+          setProducts(products.map(p => p.id === editingProduct.id ? { ...p, ...payload } as Product : p));
         }
         toast.success("Product updated successfully.");
       } else {
-        const newProduct = await createProduct(formData);
+        const newProduct = await createProduct(payload);
         if (setProducts) {
           setProducts([newProduct, ...products]);
         }
@@ -169,7 +179,7 @@ export default function AdminProducts() {
         </div>
         <button 
           onClick={openAddModal}
-          className="bg-[#CCFF00] text-black font-bold px-5 py-3 rounded-xl flex items-center gap-2 hover:bg-[#bbf000] active:scale-95 transition-all shadow-md"
+          className="bg-brand text-black font-bold px-5 py-3 rounded-xl flex items-center gap-2 hover:bg-brand/90 active:scale-95 transition-all shadow-md"
         >
           <Plus size={20} /> Add New Product
         </button>
@@ -267,8 +277,9 @@ export default function AdminProducts() {
                  <div className="w-full md:w-1/3">
                    <label className="block text-xs font-bold text-zinc-500 uppercase mb-1">Category</label>
                    <select value={formData.category} onChange={e => setFormData({...formData, category: e.target.value})} className="w-full bg-zinc-50 border border-zinc-200 rounded-xl py-2.5 px-4 outline-none focus:border-zinc-400 font-medium">
-                     <option>Veg Pickles</option>
-                     <option>Non-Veg Pickles</option>
+                     <option>Mains</option>
+                     <option>Sides</option>
+                     <option>Beverages</option>
                    </select>
                  </div>
                </div>
@@ -284,7 +295,20 @@ export default function AdminProducts() {
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                     <div>
                       <span className="text-[10px] text-zinc-500 font-bold block mb-1">250g Price (₹)</span>
-                      <input type="number" value={formData.price_250g || ""} onChange={e => setFormData({...formData, price_250g: Number(e.target.value)})} className="w-full bg-zinc-50 border border-zinc-200 rounded-xl py-2 px-3 outline-none" />
+                      <input 
+                        type="number" 
+                        value={formData.price_250g || ""} 
+                        onChange={e => {
+                          const val = Number(e.target.value);
+                          setFormData(prev => ({
+                            ...prev,
+                            price_250g: val,
+                            price_500g: !prev.price_500g ? Math.round(val * 1.9) : prev.price_500g,
+                            price_1kg: !prev.price_1kg ? Math.round(val * 3.6) : prev.price_1kg
+                          }));
+                        }} 
+                        className="w-full bg-zinc-50 border border-zinc-200 rounded-xl py-2 px-3 outline-none" 
+                      />
                     </div>
                     <div>
                       <span className="text-[10px] text-zinc-500 font-bold block mb-1">500g Price (₹)</span>
@@ -313,7 +337,7 @@ export default function AdminProducts() {
                      ref={fileInputRef} 
                      onChange={handleFileChange}
                    />
-                   <button onClick={handleAddImageClick} className="text-xs bg-white border border-zinc-200 px-3 py-1.5 rounded-lg font-bold flex items-center gap-1 hover:bg-zinc-100">
+                   <button onClick={handleAddImageClick} className="text-xs bg-white border border-zinc-200 px-3 py-1.5 rounded-lg font-bold flex items-center gap-1 hover:bg-zinc-100 transition-all active:scale-95">
                      <ImageIcon size={14} /> Add Image
                    </button>
                  </div>
@@ -326,7 +350,7 @@ export default function AdminProducts() {
                          <button onClick={() => handleRemoveImage(idx)} className="absolute inset-0 bg-black/50 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                            <Trash2 size={16} />
                          </button>
-                         {idx === 0 && <div className="absolute top-1 left-1 bg-[#CCFF00] text-black text-[8px] font-black px-1.5 py-0.5 rounded">MAIN</div>}
+                         {idx === 0 && <div className="absolute top-1 left-1 bg-brand text-black text-[8px] font-black px-1.5 py-0.5 rounded">MAIN</div>}
                        </div>
                      ))}
                    </div>
@@ -350,7 +374,7 @@ export default function AdminProducts() {
 
             <div className="flex justify-between items-center mt-8 pt-6 border-t border-zinc-100">
               {editingProduct ? (
-                <button onClick={handleDelete} className="text-red-500 font-bold flex items-center gap-2 hover:bg-red-50 px-4 py-2 rounded-xl transition-colors">
+                <button onClick={handleDelete} className="text-red-500 font-bold flex items-center gap-2 hover:bg-red-50 px-4 py-2 rounded-xl transition-colors transition-all active:scale-95">
                   <Trash2 size={18} /> Delete Product
                 </button>
               ) : (
@@ -361,7 +385,7 @@ export default function AdminProducts() {
                 <button onClick={() => setIsModalOpen(false)} className="px-5 py-2.5 rounded-xl font-bold text-zinc-500 hover:bg-zinc-100 transition-colors">
                   Cancel
                 </button>
-                <button onClick={handleSave} className="bg-[#CCFF00] text-black px-6 py-2.5 rounded-xl font-black shadow-[0_4px_14px_rgba(204,255,0,0.4)] hover:scale-105 active:scale-95 transition-all">
+                <button onClick={handleSave} className="bg-brand text-black px-6 py-2.5 rounded-xl font-black shadow-[0_4px_14px_rgba(204,255,0,0.4)] hover:scale-105 active:scale-95 transition-all">
                   Save Product
                 </button>
               </div>

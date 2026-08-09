@@ -1,8 +1,10 @@
+"use client";
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { Order, Product, Notification, fetchProducts, fetchCustomerOrders, fetchAllOrders, fetchUserNotifications, fetchPromotions } from '@/lib/db';
 import { Promotion } from '@/lib/promotions';
 import { useAuthStore } from '@/lib/auth-store';
+import { useTenantStore } from '@/lib/tenant-store';
 import { toast } from 'sonner';
 
 import { fetchAllCustomers, fetchAllDrivers } from '@/lib/db';
@@ -140,11 +142,12 @@ export function useLiveOrders() {
 
 export function useLiveNotifications() {
   const { user_id } = useAuthStore();
+  const tenantProfile = useTenantStore((s) => s.profile);
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!user_id) return;
+    if (!user_id || !tenantProfile) return;
     let mounted = true;
 
     const load = async () => {

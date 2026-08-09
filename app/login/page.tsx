@@ -1,13 +1,11 @@
 "use client";
-
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Eye, EyeOff, Loader2, Mail, Lock } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { useAuthStore, Role } from "@/lib/auth-store";
+import { useAuthStore } from "@/lib/auth-store";
 import { toast } from "sonner";
-import Image from "next/image";
 import { supabase } from "@/lib/supabase";
 import { Browser } from '@capacitor/browser';
 
@@ -22,7 +20,7 @@ export default function LoginView() {
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !password) {
       toast.error("Please enter both email and password.");
@@ -31,31 +29,27 @@ export default function LoginView() {
 
     setIsAuthenticating(true);
 
-    // Simulate network delay
-    setTimeout(() => {
-      let role: Role = "customer";
-      let targetRoute = "/pickles";
-      
-      const sanitizedEmail = email.trim().toLowerCase();
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: email.trim().toLowerCase(),
+        password,
+      });
 
-      if (sanitizedEmail === "admin@gmail.com") {
-        if (password === "admin@1") {
-          role = "admin";
-          targetRoute = "/admin";
-        } else {
-          toast.error("Invalid admin credentials.");
-          setIsAuthenticating(false);
-          return;
-        }
+      if (error) {
+        toast.error(error.message || "Invalid email or password.");
+        setIsAuthenticating(false);
+        return;
       }
 
-      // Login successful
-      const userId = "USR" + Math.floor(1000 + Math.random() * 9000);
-      console.log(`[LOGIN] Setting role to: ${role} for ${sanitizedEmail}`);
-      login(userId, sanitizedEmail, role, { name: sanitizedEmail.split('@')[0] });
-      toast.success(`Welcome back! Logged in as ${role}`);
-      router.push(targetRoute);
-    }, 1500);
+      // Login successful — the onAuthStateChange listener in AuthProvider
+      // will automatically sync the session to Zustand and handle routing.
+      toast.success("Welcome back!");
+      // AuthProvider will detect the role and redirect accordingly.
+      // No need to manually call login() or router.push() here.
+    } catch (error: any) {
+      toast.error(error.message || "Login failed. Please try again.");
+      setIsAuthenticating(false);
+    }
   };
 
   const handleGoogleLogin = async () => {
@@ -69,7 +63,7 @@ export default function LoginView() {
         options: {
           redirectTo: isNative 
             ? 'com.ammapickles.app://login-callback' 
-            : `${window.location.origin}/pickles`,
+            : `${window.location.origin}/auth/callback`,
           skipBrowserRedirect: isNative // Prevent Supabase from redirecting the local webview
         }
       });
@@ -91,7 +85,7 @@ export default function LoginView() {
     <div className="min-h-screen bg-[#F2F1E8] flex flex-col items-center justify-center font-sans p-6 relative overflow-hidden">
       
       {/* Decorative Background Elements */}
-      <div className="absolute top-[-10%] right-[-20%] w-64 h-64 bg-[#CCFF00] rounded-full blur-[100px] opacity-40"></div>
+      <div className="absolute top-[-10%] right-[-20%] w-64 h-64 bg-brand rounded-full blur-[100px] opacity-40"></div>
       <div className="absolute bottom-[-10%] left-[-10%] w-64 h-64 bg-orange-400 rounded-full blur-[100px] opacity-20"></div>
 
       <motion.div 
@@ -101,11 +95,11 @@ export default function LoginView() {
         className="w-full max-w-sm bg-white/80 backdrop-blur-xl p-8 rounded-[2.5rem] shadow-[0_8px_30px_rgb(0,0,0,0.08)] relative z-10"
       >
         <div className="text-center mb-8">
-          <div className="w-16 h-16 bg-zinc-900 text-[#CCFF00] rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg transform -rotate-3 hover:rotate-0 transition-transform cursor-pointer">
+          <div className="w-16 h-16 bg-zinc-900 text-brand rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg transform -rotate-3 hover:rotate-0 transition-transform cursor-pointer">
             <span className="text-3xl font-black">A</span>
           </div>
           <h1 className="text-2xl font-black text-zinc-900">Welcome Back</h1>
-          <p className="text-sm text-zinc-500 mt-1">Sign in to Amma Pickles</p>
+          <p className="text-sm text-zinc-500 mt-1">Sign in to your account</p>
         </div>
 
         <form onSubmit={handleLogin} className="space-y-4">
@@ -148,7 +142,7 @@ export default function LoginView() {
           {/* Remember Me & Forgot Password */}
           <div className="flex items-center justify-between text-xs font-semibold px-1 pt-1 pb-2">
             <label className="flex items-center gap-2 cursor-pointer text-zinc-600 group">
-              <div className={`w-4 h-4 rounded-[4px] border flex items-center justify-center transition-colors ${rememberMe ? 'bg-[#CCFF00] border-[#CCFF00] text-zinc-900' : 'border-zinc-300 group-hover:border-zinc-400'}`}>
+              <div className={`w-4 h-4 rounded-[4px] border flex items-center justify-center transition-colors ${rememberMe ? 'bg-brand border-brand text-zinc-900' : 'border-zinc-300 group-hover:border-zinc-400'}`}>
                 {rememberMe && <svg viewBox="0 0 14 14" fill="none" className="w-3 h-3"><path d="M3 7.5L5.5 10L11 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>}
               </div>
               <input type="checkbox" className="hidden" checked={rememberMe} onChange={() => setRememberMe(!rememberMe)} />

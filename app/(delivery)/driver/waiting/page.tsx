@@ -1,5 +1,4 @@
 "use client";
-
 import { motion } from "framer-motion";
 import { Clock, RefreshCcw, LogOut } from "lucide-react";
 import { useAuthStore } from "@/lib/auth-store";
@@ -85,7 +84,7 @@ export default function DriverWaitingPage() {
 
   return (
     <div className="min-h-screen bg-zinc-900 flex flex-col font-sans relative overflow-hidden">
-      <div className="absolute top-[-20%] right-[-10%] w-[500px] h-[500px] bg-[#CCFF00] rounded-full blur-[150px] opacity-20 pointer-events-none" />
+      <div className="absolute top-[-20%] right-[-10%] w-[500px] h-[500px] bg-brand rounded-full blur-[150px] opacity-20 pointer-events-none" />
       
       <div className="flex-1 flex flex-col justify-center px-6 py-12 relative z-10 max-w-md mx-auto w-full text-center">
         <motion.div 
@@ -123,7 +122,7 @@ export default function DriverWaitingPage() {
           <button 
             onClick={handleRefresh}
             disabled={isRefreshing}
-            className="w-full h-14 bg-[#CCFF00] hover:bg-[#b3e600] text-black font-bold rounded-2xl transition-colors flex items-center justify-center gap-2"
+            className="w-full h-14 bg-brand hover:bg-brand/90 text-black font-bold rounded-2xl transition-colors flex items-center justify-center gap-2 transition-all active:scale-95"
           >
             {isRefreshing ? <RefreshCcw className="animate-spin" size={20} /> : <RefreshCcw size={20} />}
             Check Status
@@ -131,7 +130,7 @@ export default function DriverWaitingPage() {
           
           <button 
             onClick={handleLogout}
-            className="w-full h-14 bg-zinc-800 hover:bg-zinc-700 text-white font-bold rounded-2xl transition-colors flex items-center justify-center gap-2"
+            className="w-full h-14 bg-zinc-800 hover:bg-zinc-700 text-white font-bold rounded-2xl transition-colors flex items-center justify-center gap-2 transition-all active:scale-95"
           >
             <LogOut size={20} />
             Logout

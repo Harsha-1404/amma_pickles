@@ -1,5 +1,4 @@
 "use client";
-
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Plus, Search, Loader2, Ticket, CheckCircle2, XCircle, Trash2, Calendar, Users, MapPin, CreditCard, ChevronDown } from "lucide-react";
@@ -154,7 +153,7 @@ export default function AdminPromotions() {
             resetForm();
             setIsAdding(true);
           }}
-          className="bg-zinc-900 text-[#CCFF00] px-6 py-3 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-zinc-800 transition-colors shadow-lg"
+          className="bg-zinc-900 text-brand px-6 py-3 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-zinc-800 transition-colors shadow-lg"
         >
           <Plus size={20} /> Build Promotion
         </button>
@@ -319,7 +318,7 @@ export default function AdminPromotions() {
                   <button type="button" onClick={() => setIsAdding(false)} className="px-6 py-3 rounded-xl font-bold text-zinc-600 hover:bg-zinc-100 transition-colors">
                     Cancel
                   </button>
-                  <button type="submit" disabled={!!savingId} className="bg-zinc-900 text-[#CCFF00] px-8 py-3 rounded-xl font-bold flex items-center gap-2 hover:bg-zinc-800 transition-colors disabled:opacity-70">
+                  <button type="submit" disabled={!!savingId} className="bg-zinc-900 text-brand px-8 py-3 rounded-xl font-bold flex items-center gap-2 hover:bg-zinc-800 transition-colors disabled:opacity-70 transition-all active:scale-95">
                     {savingId ? <Loader2 size={20} className="animate-spin" /> : <CheckCircle2 size={20} />}
                     {editingId ? "Update" : "Launch Promotion"}
                   </button>
